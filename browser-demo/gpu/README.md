@@ -24,6 +24,33 @@ Then open `http://localhost:5174`.
 
 No package install is required.
 
+## Run With Docker
+
+The container serves the static files with Python. The GPU work still runs in your browser.
+
+```powershell
+cd browser-demo\gpu
+docker build -t ca-machines-gpu:local .
+docker run --rm -p 5174:5174 ca-machines-gpu:local
+```
+
+Then open `http://localhost:5174`.
+
+## Run With Docker Compose
+
+```powershell
+cd browser-demo\gpu
+docker compose up --build
+```
+
+Then open `http://localhost:5174`.
+
+Stop it with:
+
+```powershell
+docker compose down
+```
+
 ## Files
 
 - `src/app.ts` is the TypeScript source.
