@@ -18,7 +18,10 @@
         <p id="backendLabel">Initializing</p>
       </div>
 
-      <label class="field-label" for="modelSelect">Model</label>
+      <div class="label-row">
+        <label class="field-label" for="modelSelect">Model</label>
+        <button id="legendButton" class="legend-button" type="button">Legend</button>
+      </div>
       <select id="modelSelect">
         <option value="0">Custom Life</option>
         <option value="1">Primitive Diffusion</option>
@@ -77,6 +80,20 @@
       </div>
     </aside>
   </main>
+
+  <div id="legendModal" class="modal-overlay" hidden>
+    <section class="legend-modal" role="dialog" aria-modal="true" aria-labelledby="legendTitle">
+      <header class="legend-header">
+        <div>
+          <p class="legend-kicker">Model Legend</p>
+          <h2 id="legendTitle">Model</h2>
+          <p id="legendSubtitle" class="legend-subtitle"></p>
+        </div>
+        <button id="legendClose" class="modal-close" type="button" aria-label="Close legend">Close</button>
+      </header>
+      <div id="legendBody" class="legend-body"></div>
+    </section>
+  </div>
 
   <script src="./app.js"></script>
 </body>

@@ -24,6 +24,10 @@ body {
   font-family: Segoe UI, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+body.modal-open {
+  overflow: hidden;
+}
+
 .app-shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
@@ -85,6 +89,23 @@ p {
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.legend-button {
+  width: auto;
+  height: 28px;
+  padding: 0 10px;
+  border-color: rgba(96, 198, 255, 0.55);
+  color: #dff4ff;
+  background: rgba(96, 198, 255, 0.12);
+  font-size: 12px;
 }
 
 select,
@@ -149,6 +170,144 @@ button:active {
   font-size: 13px;
 }
 
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: rgba(2, 5, 6, 0.78);
+}
+
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.legend-modal {
+  width: min(1120px, calc(100vw - 56px));
+  max-height: min(880px, calc(100vh - 56px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border: 1px solid #536267;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #172023;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48);
+}
+
+.legend-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--line);
+  background: #202b2f;
+}
+
+.legend-kicker {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.legend-header h2 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.legend-subtitle {
+  max-width: 760px;
+  margin-top: 8px;
+}
+
+.modal-close {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0 14px;
+}
+
+.legend-body {
+  overflow: auto;
+  padding: 24px 28px 30px;
+}
+
+.legend-section {
+  margin-bottom: 24px;
+}
+
+.legend-section h3 {
+  margin: 0 0 10px;
+  color: #f8faf8;
+  font-size: 18px;
+}
+
+.legend-section p {
+  margin: 0 0 10px;
+}
+
+.legend-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+.matrix-table {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.matrix-table dt,
+.matrix-table dd {
+  margin: 0;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.matrix-table dt {
+  background: rgba(96, 198, 255, 0.08);
+  color: #dff4ff;
+  font-weight: 800;
+}
+
+.matrix-table dd {
+  color: var(--muted);
+}
+
+.matrix-table dt:last-of-type,
+.matrix-table dd:last-of-type {
+  border-bottom: 0;
+}
+
+.legend-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.legend-links a {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: #dff4ff;
+  background: rgba(255, 255, 255, 0.04);
+  text-decoration: none;
+}
+
+.legend-links a:hover {
+  border-color: var(--accent);
+}
+
 .stats-grid {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -179,5 +338,30 @@ button:active {
     height: min(92vw, 720px);
     min-width: 280px;
     min-height: 280px;
+  }
+
+  .legend-modal {
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+  }
+
+  .legend-header {
+    padding: 18px;
+  }
+
+  .legend-header h2 {
+    font-size: 24px;
+  }
+
+  .legend-body {
+    padding: 18px;
+  }
+
+  .matrix-table {
+    grid-template-columns: 1fr;
+  }
+
+  .matrix-table dt {
+    border-bottom: 0;
   }
 }
