@@ -47,8 +47,8 @@ const MODEL_LEGENDS = [
       "The next Matrix 2 value is the phase flip, 1 - current phase. Matrix 3 is preserved. The rule therefore couples material, scattering, and phase while still using only local reads."
     ],
     matrices: [
-      ["Matrix 0", "The transported material or particle occupancy. This is the visible substance whose distribution diffuses or streams."],
-      ["Matrix 1", "The collision/scattering hash plane. Randomizing this matrix is the most useful way to create mixing behavior."],
+      ["Matrix 0", "The transported material or particle occupancy. This is the visible substance whose distribution diffuses or streams, and it is the only plane shown in the CA rule output view."],
+      ["Matrix 1", "The collision/scattering hash plane. Randomizing this matrix is the most useful way to create mixing behavior. It is hidden from CA rule output and appears only when Matrix 1 is selected directly."],
       ["Matrix 2", "The phase/direction plane. It flips every step and selects which horizontal neighbor is sampled."],
       ["Matrix 3", "Reserved plane. The current GPU rule preserves it and does not use it for Primitive Diffusion."]
     ],

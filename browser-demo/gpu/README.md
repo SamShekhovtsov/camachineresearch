@@ -36,10 +36,10 @@ No package install is required.
 
 ## Test
 
-The Legend module has focused Node tests and does not require browser packages:
+The browser helper modules have focused Node tests and do not require browser packages:
 
 ```powershell
-node --test tests\legend.test.js
+node --test tests\*.test.js
 ```
 
 ## Run With Docker

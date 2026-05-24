@@ -349,14 +349,8 @@ fn fs(@builtin(position) pos: vec4f) -> @location(0) vec4f {
   }
 
   if (params.mode == 1u) {
-    if (s.r > 0.5 && s.g > 0.5) {
-      return vec4f(0.98, 0.76, 0.28, 1.0);
-    }
     if (s.r > 0.5) {
       return vec4f(0.36, 0.84, 0.56, 1.0);
-    }
-    if (s.g > 0.5) {
-      return vec4f(0.37, 0.65, 0.96, 1.0);
     }
     return vec4f(0.02, 0.025, 0.024, 1.0);
   }
@@ -604,12 +598,8 @@ void main() {
   }
 
   if (uMode == 1) {
-    if (s.r > 0.5 && s.g > 0.5) {
-      outColor = vec4(0.98, 0.76, 0.28, 1.0);
-    } else if (s.r > 0.5) {
+    if (s.r > 0.5) {
       outColor = vec4(0.36, 0.84, 0.56, 1.0);
-    } else if (s.g > 0.5) {
-      outColor = vec4(0.37, 0.65, 0.96, 1.0);
     } else {
       outColor = vec4(0.02, 0.025, 0.024, 1.0);
     }
