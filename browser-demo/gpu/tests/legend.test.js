@@ -12,7 +12,8 @@ const MODEL_NAMES = [
   "Greenberg-Hastings Waves",
   "Surface Tension",
   "Banks Computer",
-  "Heat Diffusion"
+  "Heat Diffusion",
+  "GM Gas"
 ];
 
 class FakeClassList {

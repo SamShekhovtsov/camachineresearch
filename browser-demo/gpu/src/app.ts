@@ -36,7 +36,8 @@ const MODEL_NAMES = [
   "Greenberg-Hastings Waves",
   "Surface Tension",
   "Banks Computer",
-  "Heat Diffusion"
+  "Heat Diffusion",
+  "GM Gas"
 ];
 
 let runner = null;
@@ -115,6 +116,14 @@ fn bitToFloat(v: u32) -> f32 {
   return 1.0;
 }
 
+fn quadPhase(v: f32) -> u32 {
+  return min(u32(floor(v * 3.0 + 0.5)), 3u);
+}
+
+fn quadPhaseToFloat(v: u32) -> f32 {
+  return f32(v) / 3.0;
+}
+
 @compute @workgroup_size(8, 8)
 fn main(@builtin(global_invocation_id) id: vec3u) {
   if (id.x >= params.width || id.y >= params.height) {
@@ -183,6 +192,73 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   if (params.mode == 6u) {
     let value = (center.r * 4.0 + north.r + south.r + west.r + east.r) / 8.0;
     textureStore(stateOut, vec2i(x, y), vec4f(value, center.g, center.b, center.a));
+    return;
+  }
+
+  if (params.mode == 7u) {
+    let phase = quadPhase(center.b);
+    var cwA = 0.0;
+    var ccwA = 0.0;
+    var oppA = 0.0;
+    var cwB = 0u;
+    var ccwB = 0u;
+    var oppB = 0u;
+    var cw1 = 0u;
+    var ccw1 = 0u;
+    var opp1 = 0u;
+
+    if (phase == 0u) {
+      cwA = south.r;
+      ccwA = east.r;
+      oppA = se.r;
+      cwB = alive(south.a);
+      ccwB = alive(east.a);
+      oppB = alive(se.a);
+      cw1 = alive(south.g);
+      ccw1 = alive(east.g);
+      opp1 = alive(se.g);
+    } else if (phase == 1u) {
+      cwA = east.r;
+      ccwA = north.r;
+      oppA = ne.r;
+      cwB = alive(east.a);
+      ccwB = alive(north.a);
+      oppB = alive(ne.a);
+      cw1 = alive(east.g);
+      ccw1 = alive(north.g);
+      opp1 = alive(ne.g);
+    } else if (phase == 2u) {
+      cwA = west.r;
+      ccwA = south.r;
+      oppA = sw.r;
+      cwB = alive(west.a);
+      ccwB = alive(south.a);
+      oppB = alive(sw.a);
+      cw1 = alive(west.g);
+      ccw1 = alive(south.g);
+      opp1 = alive(sw.g);
+    } else {
+      cwA = north.r;
+      ccwA = west.r;
+      oppA = nw.r;
+      cwB = alive(north.a);
+      ccwB = alive(west.a);
+      oppB = alive(nw.a);
+      cw1 = alive(north.g);
+      ccw1 = alive(west.g);
+      opp1 = alive(nw.g);
+    }
+
+    let wall = ((oppB | ccwB | cwB | alive(center.a)) != 0u);
+    let collision = (alive(center.r) == alive(oppA)) && (alive(cwA) == alive(ccwA)) && (alive(center.r) != alive(cwA));
+    let nextScatter = (opp1 & ccw1) ^ cw1 ^ alive(center.g);
+    let selector = alive(center.g) ^ cw1 ^ ccw1 ^ opp1;
+    var nextA = center.r;
+    if (!wall && !collision) {
+      nextA = select(cwA, ccwA, selector == 0u);
+    }
+
+    textureStore(stateOut, vec2i(x, y), vec4f(nextA, bitToFloat(nextScatter), quadPhaseToFloat(3u - phase), center.a));
     return;
   }
 
@@ -384,6 +460,16 @@ fn fs(@builtin(position) pos: vec4f) -> @location(0) vec4f {
     return vec4f(mix(low, high, s.r), 1.0);
   }
 
+  if (params.mode == 7u) {
+    if (s.r > 0.5) {
+      return vec4f(0.36, 0.84, 0.56, 1.0);
+    }
+    if (s.a > 0.5) {
+      return vec4f(0.86, 0.24, 0.22, 1.0);
+    }
+    return vec4f(0.02, 0.025, 0.024, 1.0);
+  }
+
   if (s.r > 0.5) {
     return vec4f(0.36, 0.84, 0.56, 1.0);
   }
@@ -426,6 +512,14 @@ int alive(float v) {
 
 float bitToFloat(int v) {
   return v == 0 ? 0.0 : 1.0;
+}
+
+int quadPhase(float v) {
+  return min(int(floor(v * 3.0 + 0.5)), 3);
+}
+
+float quadPhaseToFloat(int v) {
+  return float(v) / 3.0;
 }
 
 void main() {
@@ -489,6 +583,73 @@ void main() {
   if (uMode == 6) {
     float value = (center.r * 4.0 + north.r + south.r + west.r + east.r) / 8.0;
     outState = vec4(value, center.g, center.b, center.a);
+    return;
+  }
+
+  if (uMode == 7) {
+    int phase = quadPhase(center.b);
+    float cwA = 0.0;
+    float ccwA = 0.0;
+    float oppA = 0.0;
+    int cwB = 0;
+    int ccwB = 0;
+    int oppB = 0;
+    int cw1 = 0;
+    int ccw1 = 0;
+    int opp1 = 0;
+
+    if (phase == 0) {
+      cwA = south.r;
+      ccwA = east.r;
+      oppA = se.r;
+      cwB = alive(south.a);
+      ccwB = alive(east.a);
+      oppB = alive(se.a);
+      cw1 = alive(south.g);
+      ccw1 = alive(east.g);
+      opp1 = alive(se.g);
+    } else if (phase == 1) {
+      cwA = east.r;
+      ccwA = north.r;
+      oppA = ne.r;
+      cwB = alive(east.a);
+      ccwB = alive(north.a);
+      oppB = alive(ne.a);
+      cw1 = alive(east.g);
+      ccw1 = alive(north.g);
+      opp1 = alive(ne.g);
+    } else if (phase == 2) {
+      cwA = west.r;
+      ccwA = south.r;
+      oppA = sw.r;
+      cwB = alive(west.a);
+      ccwB = alive(south.a);
+      oppB = alive(sw.a);
+      cw1 = alive(west.g);
+      ccw1 = alive(south.g);
+      opp1 = alive(sw.g);
+    } else {
+      cwA = north.r;
+      ccwA = west.r;
+      oppA = nw.r;
+      cwB = alive(north.a);
+      ccwB = alive(west.a);
+      oppB = alive(nw.a);
+      cw1 = alive(north.g);
+      ccw1 = alive(west.g);
+      opp1 = alive(nw.g);
+    }
+
+    bool wall = (oppB | ccwB | cwB | alive(center.a)) != 0;
+    bool collision = alive(center.r) == alive(oppA) && alive(cwA) == alive(ccwA) && alive(center.r) != alive(cwA);
+    int nextScatter = (opp1 & ccw1) ^ cw1 ^ alive(center.g);
+    int selector = alive(center.g) ^ cw1 ^ ccw1 ^ opp1;
+    float nextA = center.r;
+    if (!wall && !collision) {
+      nextA = selector == 0 ? ccwA : cwA;
+    }
+
+    outState = vec4(nextA, bitToFloat(nextScatter), quadPhaseToFloat(3 - phase), center.a);
     return;
   }
 
@@ -634,6 +795,17 @@ void main() {
     vec3 low = vec3(0.06, 0.16, 0.22);
     vec3 high = vec3(0.98, 0.76, 0.28);
     outColor = vec4(mix(low, high, s.r), 1.0);
+    return;
+  }
+
+  if (uMode == 7) {
+    if (s.r > 0.5) {
+      outColor = vec4(0.36, 0.84, 0.56, 1.0);
+    } else if (s.a > 0.5) {
+      outColor = vec4(0.86, 0.24, 0.22, 1.0);
+    } else {
+      outColor = vec4(0.02, 0.025, 0.024, 1.0);
+    }
     return;
   }
 
@@ -1063,6 +1235,19 @@ function makeInitialState() {
         data[i + 1] = 0;
         data[i + 2] = 0;
         data[i + 3] = 0;
+      } else if (mode === 7) {
+        const wallX = Math.floor(GRID * 0.76);
+        const wallLeft = Math.floor(GRID * 0.52);
+        const wallTop = Math.floor(GRID * 0.38);
+        const wallBottom = Math.floor(GRID * 0.54);
+        const wall = (x === wallX && y >= wallTop && y <= wallBottom) ||
+          ((y === wallTop || y === wallBottom) && x > wallLeft && x <= wallX);
+        const density = x < GRID * 0.45 ? 0.64 : 0.18;
+        const phase = (x & 1) === 0 ? ((y & 1) === 0 ? 0 : 1) : ((y & 1) === 0 ? 2 : 3);
+        data[i] = r < density && !wall ? 255 : 0;
+        data[i + 1] = Math.random() > 0.5 ? 255 : 0;
+        data[i + 2] = Math.round((phase / 3) * 255);
+        data[i + 3] = wall ? 255 : 0;
       } else {
         data[i] = r > 0.72 ? 255 : 0;
         data[i + 1] = 0;

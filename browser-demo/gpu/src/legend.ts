@@ -218,6 +218,38 @@ const MODEL_LEGENDS = [
       ["Chemistry LibreTexts: Molecular Diffusion", "https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/Mathematical_Methods_in_Chemistry_%28Levitus%29/12%3A_Partial_Differential_Equations/12.04%3A_Molecular_Diffusion"],
       ["Britannica: Fick's law of diffusion", "https://www.britannica.com/science/Ficks-law-of-diffusion"]
     ]
+  },
+  {
+    subtitle: "A dense lattice-gas model with colored-particle collisions, scattering bits, phase rotation, and walls.",
+    model: [
+      "GM Gas migrates the original GM_GAS mode from the desktop project. The localized source description describes it as a dense gas model with collisions of colored particles, useful for studying diffusion and the establishment of thermal equilibrium.",
+      "This is a lattice-gas cellular automaton: particles live on a discrete grid, move through local phase-dependent neighborhoods, and are blocked or reflected by walls and collision configurations. It is not a continuum fluid solver; its value is that macroscopic mixing emerges from local Boolean movement and collision rules.",
+      "The browser seed places denser particles on the left side of the field and a small wall chamber near the right side. Matrix 1 supplies randomized collision/scattering choices, Matrix 2 carries the four-phase lattice orientation, and Matrix 3 carries the wall geometry."
+    ],
+    rule: [
+      "Each cell reads Matrix 2 as a four-state quadrant phase: 0, 1, 2, or 3. The phase selects a rotated triplet of incoming neighbor samples: clockwise, counterclockwise, and opposite.",
+      "For phase 0 the rule samples clockwise from south, counterclockwise from east, and opposite from southeast. Phase 1 uses east, north, northeast. Phase 2 uses west, south, southwest. Phase 3 uses north, west, northwest.",
+      "The wall test is true if the current wall cell, the clockwise wall, the counterclockwise wall, or the opposite wall is set in Matrix 3. The collision test is true when center.Matrix0 equals opposite.Matrix0, clockwise.Matrix0 equals counterclockwise.Matrix0, and the center differs from the clockwise value.",
+      "Matrix 1 evolves by next.Matrix1 = (opposite.Matrix1 AND counterclockwise.Matrix1) XOR clockwise.Matrix1 XOR center.Matrix1. Matrix 2 evolves by next.Matrix2 = 3 - currentPhase, rotating the lattice orientation.",
+      "If the wall test or collision test is true, Matrix 0 keeps the center particle value. Otherwise the rule chooses either the counterclockwise or clockwise incoming particle: if center.Matrix1 XOR clockwise.Matrix1 XOR counterclockwise.Matrix1 XOR opposite.Matrix1 is zero, choose counterclockwise; otherwise choose clockwise."
+    ],
+    matrices: [
+      ["Matrix 0", "Particle/material occupancy. This is the main modeled output shown in CA rule output."],
+      ["Matrix 1", "Collision and scattering selector bits. Randomizing this plane changes how particles choose clockwise versus counterclockwise paths."],
+      ["Matrix 2", "Four-state quadrant phase encoded as 0, 1/3, 2/3, and 1. Seed Rule initializes it as the original quad lattice pattern; the rule flips it with 3 - phase every step."],
+      ["Matrix 3", "Wall and obstacle plane. Particles are blocked when the current local collision neighborhood touches this plane."]
+    ],
+    applications: [
+      "Qualitative demonstrations of dense-gas diffusion and mixing from local particle rules.",
+      "Teaching lattice-gas automata before discussing lattice-Boltzmann and continuum fluid methods.",
+      "Exploring wall interactions, chamber geometry, and equilibration by editing Matrix 3 and Matrix 1.",
+      "Showing how hidden collision/scattering planes can influence material transport without being part of the direct CA rule output."
+    ],
+    references: [
+      ["Lattice gas automaton", "https://en.wikipedia.org/wiki/Lattice_gas_automaton"],
+      ["Toffoli and Margolus: Cellular Automata Machines context", "https://cell-auto.com/bbm/2d/index.html"],
+      ["Britannica: Diffusion", "https://www.britannica.com/science/diffusion"]
+    ]
   }
 ];
 

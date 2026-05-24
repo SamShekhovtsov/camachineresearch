@@ -23,6 +23,25 @@ function extractModeBlock(shader, marker, nextMarker) {
   return shader.slice(startIndex, endIndex);
 }
 
+function extractIfBlock(shader, marker) {
+  const startIndex = shader.indexOf(marker);
+  assert.notEqual(startIndex, -1, `Missing mode marker: ${marker}`);
+  const openIndex = shader.indexOf("{", startIndex);
+  assert.notEqual(openIndex, -1, `Missing opening brace for: ${marker}`);
+  let depth = 0;
+  for (let i = openIndex; i < shader.length; i++) {
+    if (shader[i] === "{") {
+      depth++;
+    } else if (shader[i] === "}") {
+      depth--;
+      if (depth === 0) {
+        return shader.slice(startIndex, i + 1);
+      }
+    }
+  }
+  throw new Error(`Missing closing brace for: ${marker}`);
+}
+
 test("Primitive Diffusion rule output render ignores the scattering matrix", () => {
   const webgpuRenderShader = extractBetween(appSource, "const webgpuRenderShader = `", "const webglVertexShader");
   const webglRenderShader = extractBetween(appSource, "const webglRenderShader = `", "class WebGpuRunner");
@@ -34,4 +53,21 @@ test("Primitive Diffusion rule output render ignores the scattering matrix", () 
   assert.doesNotMatch(webgpuPrimitiveOutput, /s\.g/);
   assert.match(webglPrimitiveOutput, /s\.r > 0\.5/);
   assert.doesNotMatch(webglPrimitiveOutput, /s\.g/);
+});
+
+test("GM Gas rule output render shows particles and walls without scattering or phase planes", () => {
+  const webgpuRenderShader = extractBetween(appSource, "const webgpuRenderShader = `", "const webglVertexShader");
+  const webglRenderShader = extractBetween(appSource, "const webglRenderShader = `", "class WebGpuRunner");
+
+  const webgpuGmOutput = extractIfBlock(webgpuRenderShader, "if (params.mode == 7u)");
+  const webglGmOutput = extractIfBlock(webglRenderShader, "if (uMode == 7)");
+
+  assert.match(webgpuGmOutput, /s\.r > 0\.5/);
+  assert.match(webgpuGmOutput, /s\.a > 0\.5/);
+  assert.doesNotMatch(webgpuGmOutput, /s\.g/);
+  assert.doesNotMatch(webgpuGmOutput, /s\.b/);
+  assert.match(webglGmOutput, /s\.r > 0\.5/);
+  assert.match(webglGmOutput, /s\.a > 0\.5/);
+  assert.doesNotMatch(webglGmOutput, /s\.g/);
+  assert.doesNotMatch(webglGmOutput, /s\.b/);
 });
