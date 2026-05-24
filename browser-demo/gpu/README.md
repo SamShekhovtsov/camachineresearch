@@ -34,6 +34,14 @@ Then open `http://localhost:5174`.
 
 No package install is required.
 
+## Test
+
+The Legend module has focused Node tests and does not require browser packages:
+
+```powershell
+node --test tests\legend.test.js
+```
+
 ## Run With Docker
 
 The container serves the static files with Python. The GPU work still runs in your browser.
@@ -64,5 +72,8 @@ docker compose down
 ## Files
 
 - `src/app.ts` is the TypeScript source.
+- `src/legend.ts` contains Legend copy, rendering, and modal event wiring.
 - `app.js` is the browser-ready JavaScript generated from the TypeScript source.
+- `legend.js` is the browser-ready Legend script generated from `src/legend.ts`.
+- `tests/legend.test.js` covers Legend metadata and modal behavior.
 - `index.html` and `styles.css` provide the UI.
