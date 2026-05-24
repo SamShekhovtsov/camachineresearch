@@ -21,8 +21,21 @@
       <label class="field-label" for="modelSelect">Model</label>
       <select id="modelSelect">
         <option value="0">Custom Life</option>
-        <option value="1">Diffusion</option>
+        <option value="1">Primitive Diffusion</option>
         <option value="2">Reversible Parity</option>
+        <option value="3">Greenberg-Hastings Waves</option>
+        <option value="4">Surface Tension</option>
+        <option value="5">Banks Computer</option>
+        <option value="6">Heat Diffusion</option>
+      </select>
+
+      <label class="field-label" for="matrixSelect">Display / edit matrix</label>
+      <select id="matrixSelect">
+        <option value="4">CA rule output</option>
+        <option value="0">Matrix 0</option>
+        <option value="1">Matrix 1</option>
+        <option value="2">Matrix 2</option>
+        <option value="3">Matrix 3</option>
       </select>
 
       <div class="button-row">
@@ -31,12 +44,20 @@
       </div>
 
       <div class="button-row">
-        <button id="randomize" type="button">Randomize</button>
-        <button id="resetView" type="button">Reset</button>
+        <button id="seedRule" type="button">Seed Rule</button>
+        <button id="clearMatrix" type="button">Clear Matrix</button>
+      </div>
+
+      <div class="button-row">
+        <button id="randomMatrix" type="button">Random Matrix</button>
+        <button id="saveState" type="button">Save State</button>
       </div>
 
       <label class="field-label" for="stepsPerFrame">GPU steps per frame <span id="stepsLabel">12</span></label>
       <input id="stepsPerFrame" type="range" min="1" max="80" value="12">
+
+      <label class="field-label" for="brushRadius">Brush radius <span id="brushLabel">7</span></label>
+      <input id="brushRadius" type="range" min="1" max="40" value="7">
 
       <div class="rule-grid" id="lifeRules">
         <label class="field-label" for="surviveInput">Survive</label>
@@ -44,6 +65,10 @@
         <label class="field-label" for="birthInput">Birth</label>
         <input id="birthInput" type="text" value="3" inputmode="numeric">
       </div>
+
+      <input id="loadStateInput" type="file" accept="application/json,.json,.camgpu" hidden>
+      <button id="loadState" type="button">Load State</button>
+      <p id="statusLine" class="status-line">Matrix editing is available when Matrix 0-3 is selected.</p>
 
       <div class="stats-grid">
         <span>Generation</span><strong id="generation">0</strong>

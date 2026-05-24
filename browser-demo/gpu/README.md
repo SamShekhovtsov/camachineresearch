@@ -11,6 +11,16 @@ The simulation state lives in GPU textures and advances through ping-pong passes
 
 The app uses WebGPU when available and falls back to WebGL2.
 
+## Interaction
+
+- Use `Model` to choose the active CA rule.
+- Use `Display / edit matrix` to switch between composite rule output and raw Matrix 0-3 views.
+- Select Matrix 0-3 to clear it, randomize it, or paint directly on the canvas.
+- Left-drag paints ones into the selected matrix; right-drag erases to zero.
+- `Seed Rule` initializes all matrices with a useful starting state for the selected model.
+- `Save State` exports the active rule, settings, generation, and all four matrices to a `.camgpu` file.
+- `Load State` restores a saved `.camgpu` file.
+
 ## Run
 
 WebGPU requires a secure browser context. Use localhost:
