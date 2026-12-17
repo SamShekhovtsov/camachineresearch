@@ -24,6 +24,11 @@ Open `dist/index.html` in a browser. Run `npm run build` again after editing the
 The original `index.html` and Dockerfile still use the checked-in `app.js` snapshot.
 Render ignores that snapshot. You can deploy changes without updating it.
 
+## Public documents
+
+Place approved PDFs in `public/docs/` and commit them. The build copies the contents
+of `public/` to the site root, so `public/docs/example.pdf` is served at `/docs/example.pdf`.
+
 ## Deploy on Render
 
 Push the project files, including `package-lock.json` and the repository's

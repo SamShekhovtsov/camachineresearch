@@ -2,7 +2,7 @@
   "name": "ca-machines-canvas",
   "private": true,
   "scripts": {
-    "build": "tsc && node -e \"for (const file of ['index.html', 'styles.css']) require('node:fs').copyFileSync(file, 'dist/' + file)\""
+    "build": "tsc && node copy-static.cjs"
   },
   "devDependencies": {
     "typescript": "5.9.3"
