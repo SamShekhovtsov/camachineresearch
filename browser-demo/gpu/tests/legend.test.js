@@ -3,7 +3,7 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 
-const legendModule = require("../legend.js");
+const legendModule = require("../dist/legend.js");
 
 const MODEL_NAMES = [
   "Custom Life",

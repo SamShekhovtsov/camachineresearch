@@ -471,3 +471,8 @@ MigrationBackup/
 
 # Ionide (cross platform F# VS Code tools) working folder
 .ionide/
+
+# Project specific files
+**/.pitch-build
+**/output
+**/tmp

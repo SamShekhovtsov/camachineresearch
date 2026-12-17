@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 
-const appSource = fs.readFileSync(path.join(__dirname, "..", "src", "app.ts"), "utf8");
+const appSource = fs.readFileSync(path.join(__dirname, "..", "dist", "app.js"), "utf8");
 
 function extractBetween(source, start, end) {
   const startIndex = source.indexOf(start);

@@ -4,3 +4,5 @@ Dockerfile
 compose.yaml
 docker-compose.yml
 *.log
+node_modules
+dist

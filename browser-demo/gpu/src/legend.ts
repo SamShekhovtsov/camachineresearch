@@ -1,5 +1,12 @@
 "use strict";
 
+declare const module: { exports: unknown };
+interface Window {
+  CAMachinesLegend: {
+    createLegendController(options: object): { renderIfOpen(): void };
+  };
+}
+
 (function initLegendModule(root) {
 const MODEL_LEGENDS = [
   {

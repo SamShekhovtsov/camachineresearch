@@ -323,6 +323,38 @@ button:active {
   font-variant-numeric: tabular-nums;
 }
 
+.investor-docs {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.investor-docs h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.investor-docs p {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.investor-docs a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.investor-docs a:hover,
+.investor-docs a:focus-visible {
+  color: var(--text);
+}
+
 @media (max-width: 880px) {
   .app-shell {
     grid-template-columns: 1fr;

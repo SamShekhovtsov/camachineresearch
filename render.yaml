@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: ca-machines-gpu
+    runtime: static
+    branch: browserPerformance
+    rootDir: browser-demo/gpu
+    autoDeployTrigger: commit
+    buildCommand: npm ci --include=dev && npm run build && npm test
+    staticPublishPath: ./dist
+    envVars:
+      - key: SKIP_INSTALL_DEPS
+        value: "true"

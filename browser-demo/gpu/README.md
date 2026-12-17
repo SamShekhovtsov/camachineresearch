@@ -23,28 +23,55 @@ The app uses WebGPU when available and falls back to WebGL2.
 
 ## Run
 
-WebGPU requires a secure browser context. Use localhost:
+Use Node.js 22 or 24 and npm to build the site. Serve the output on localhost
+for WebGPU support. The example uses Python for local previews.
 
 ```powershell
 cd browser-demo\gpu
-python -m http.server 5174
+npm ci --include=dev
+npm run build
+python -m http.server 5174 --directory dist
 ```
 
 Then open `http://localhost:5174`.
 
-No package install is required.
+## Deploy a separate Render static site
+
+Choose **New → Static Site**, connect the GitHub repository and enter these settings.
+
+| Setting | Value |
+| --- | --- |
+| Name | `ca-machines-gpu` |
+| Branch | `browserPerformance` |
+| Root Directory | `browser-demo/gpu` |
+| Build Command | `npm ci --include=dev && npm run build && npm test` |
+| Publish Directory | `dist` |
+| Environment variable | `SKIP_INSTALL_DEPS=true` |
+| Auto-Deploy | On Commit |
+
+Alternatively, create a new Blueprint from this branch's root `render.yaml`.
+Use only one setup method. Leave the existing Canvas site on `browserMVP1`.
+
+The build compiles both TypeScript files and copies the contents of `public/`
+to the site root. Only put files intended for public access there.
+After deployment, check the GPU backend label, generation count, Legend and both
+Investor Documents links on the HTTPS site.
+
+- `/docs/CA-Machines-Investor-Brief.pdf`
+- `/docs/CA-Machines-Investor-Pitch-Expanded.pdf`
 
 ## Test
 
-The browser helper modules have focused Node tests and do not require browser packages:
+After building, test the compiled legend, shader source and published assets.
 
 ```powershell
-node --test tests\*.test.js
+npm test
 ```
 
 ## Run With Docker
 
-The container serves the static files with Python. The GPU work still runs in your browser.
+The container serves the checked-in JavaScript snapshots and public files with Python.
+Render compiles fresh JavaScript from TypeScript. GPU work runs in the browser.
 
 ```powershell
 cd browser-demo\gpu

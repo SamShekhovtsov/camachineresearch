@@ -6,26 +6,26 @@ const TEXTURE_BYTES = GRID * GRID * BYTES_PER_PIXEL;
 const VIEW_RULE_OUTPUT = 4;
 const FORMAT_VERSION = "ca-machines-gpu-state-v1";
 
-const canvas = document.getElementById("field");
+const canvas = document.getElementById("field") as HTMLCanvasElement;
 const backendLabel = document.getElementById("backendLabel");
-const modelSelect = document.getElementById("modelSelect");
-const matrixSelect = document.getElementById("matrixSelect");
+const modelSelect = document.getElementById("modelSelect") as HTMLSelectElement;
+const matrixSelect = document.getElementById("matrixSelect") as HTMLSelectElement;
 const toggleRun = document.getElementById("toggleRun");
 const stepOnce = document.getElementById("stepOnce");
 const seedRule = document.getElementById("seedRule");
-const clearMatrix = document.getElementById("clearMatrix");
-const randomMatrix = document.getElementById("randomMatrix");
+const clearMatrix = document.getElementById("clearMatrix") as HTMLButtonElement;
+const randomMatrix = document.getElementById("randomMatrix") as HTMLButtonElement;
 const saveState = document.getElementById("saveState");
 const loadState = document.getElementById("loadState");
-const loadStateInput = document.getElementById("loadStateInput");
-const stepsPerFrame = document.getElementById("stepsPerFrame");
-const brushRadius = document.getElementById("brushRadius");
+const loadStateInput = document.getElementById("loadStateInput") as HTMLInputElement;
+const stepsPerFrame = document.getElementById("stepsPerFrame") as HTMLInputElement;
+const brushRadius = document.getElementById("brushRadius") as HTMLInputElement;
 const stepsLabel = document.getElementById("stepsLabel");
 const brushLabel = document.getElementById("brushLabel");
 const generationLabel = document.getElementById("generation");
 const fpsLabel = document.getElementById("fps");
-const surviveInput = document.getElementById("surviveInput");
-const birthInput = document.getElementById("birthInput");
+const surviveInput = document.getElementById("surviveInput") as HTMLInputElement;
+const birthInput = document.getElementById("birthInput") as HTMLInputElement;
 const lifeRules = document.getElementById("lifeRules");
 const statusLine = document.getElementById("statusLine");
 
@@ -44,7 +44,7 @@ let runner = null;
 let running = true;
 let pointerDown = false;
 let generation = 0;
-let frames = 0;
+let frameCount = 0;
 let fpsTime = performance.now();
 let mode = 0;
 let viewPlane = VIEW_RULE_OUTPUT;
@@ -814,6 +814,20 @@ void main() {
 `;
 
 class WebGpuRunner {
+  label: string;
+  device: GPUDevice;
+  context: GPUCanvasContext;
+  computePipeline: GPUComputePipeline;
+  editPipeline: GPUComputePipeline;
+  renderPipeline: GPURenderPipeline;
+  paramsBuffer: GPUBuffer;
+  textures: GPUTexture[];
+  computeBindGroups: GPUBindGroup[];
+  editBindGroups: GPUBindGroup[];
+  renderBindGroups: GPUBindGroup[];
+  currentIndex: number;
+  params: Uint32Array<ArrayBuffer>;
+
   constructor(device, context, computePipeline, editPipeline, renderPipeline, paramsBuffer) {
     this.label = "WebGPU ping-pong textures";
     this.device = device;
@@ -1013,6 +1027,16 @@ class WebGpuRunner {
 }
 
 class WebGlRunner {
+  label: string;
+  gl: WebGL2RenderingContext;
+  textures: WebGLTexture[];
+  currentIndex: number;
+  params: ReturnType<typeof makeParams>;
+  framebuffer: WebGLFramebuffer;
+  computeProgram: WebGLProgram;
+  editProgram: WebGLProgram;
+  renderProgram: WebGLProgram;
+
   constructor(canvasEl) {
     this.label = "WebGL2 ping-pong textures";
     const gl = canvasEl.getContext("webgl2", { alpha: false, antialias: false, preserveDrawingBuffer: false });
@@ -1340,10 +1364,10 @@ function animationLoop(now) {
     generation += steps;
     updateGeneration();
   }
-  frames++;
+  frameCount++;
   if (now - fpsTime >= 500) {
-    fpsLabel.textContent = Math.round((frames * 1000) / (now - fpsTime)).toString();
-    frames = 0;
+    fpsLabel.textContent = Math.round((frameCount * 1000) / (now - fpsTime)).toString();
+    frameCount = 0;
     fpsTime = now;
   }
   requestAnimationFrame(animationLoop);
