@@ -13,14 +13,27 @@ The app uses WebGPU when available and falls back to WebGL2.
 
 ## Interaction
 
-- Selecting a model restores all four saved matrices at generation zero, shows the composite output and starts playback.
-- Adjust **Generations per second** from 0.25 (one update every four seconds) to 30. The default is 2. Step pauses and advances exactly once. FPS counts display callbacks, independent of the simulation rate.
+- Selecting a model restores all four saved matrices at generation zero, shows the composite output and starts playback at the model's default rate.
+- Adjust **Generations per second** from 0.25 (one update every four seconds) to 100. Step pauses and advances exactly once. At high rates the GPU can calculate several generations per display frame. The actual rate depends on the device and browser.
 - Use `Display / edit matrix` to switch between composite rule output and raw Matrix 0-3 views.
 - Select Matrix 0-3 to clear it, randomize it, or paint directly on the canvas.
 - Left-drag paints ones into the selected matrix; right-drag erases to zero.
 - `Reset model` restores the same starting matrices and keeps the current playback speed and pause state.
 - `Save State` exports the active rule, settings, generation, and all four matrices to a `.camgpu` file.
 - `Load State` restores a saved `.camgpu` file.
+
+## Starting speeds
+
+| Experiment | Generations per second | What to watch |
+| --- | ---: | --- |
+| Custom Life | 2 | The pulsar repeats every 1.5 seconds. |
+| Primitive Diffusion | 50 | Dye spreads gradually along each row. |
+| Reversible Parity | 8 | Ripples move through the disk. |
+| Greenberg-Hastings Waves | 5 | The fronts meet after about five seconds. |
+| Surface Tension | 1 | Small holes fill within the first few steps. |
+| Banks Computer | 4 | Compare the two shapes as their corners recede. |
+| Heat Diffusion | 12 | The cool gaps between rings brighten. |
+| GM Gas | 100 | Green particles escape the cup over hundreds of steps. |
 
 ## Starting states
 

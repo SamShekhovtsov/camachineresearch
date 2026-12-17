@@ -41,7 +41,7 @@ const MODEL_LEGENDS = [
     subtitle: "A small transport-and-scattering rule based on the original Primitive Diffusion mode.",
     experiment: [
       "Watch the green dye spread sideways. Its top and bottom stay level.",
-      "Each row through the stripe starts with the same amount of dye. Particles can trade places only with a neighbor in the same row. The edges become fuzzy as the dye spreads left and right, but each row keeps its original particle count. Try 20 generations per second to see the stripe widen."
+      "Each row through the stripe starts with the same amount of dye. Particles can trade places only with a neighbor in the same row. The edges become fuzzy as the dye spreads left and right, but each row keeps its original particle count. At the starting speed of 50 generations per second, watch the stripe widen over ten seconds."
     ],
     model: [
       "Primitive Diffusion is a deliberately compact diffusion emulator from the original CA Machines code. Its localized description says that cells diffuse along horizontal lines. In the GPU port, the model keeps that spirit: Matrix 0 is transported from one neighbor or left in place, while Matrix 1 supplies scattering bits and Matrix 2 alternates the transport phase.",
@@ -216,7 +216,7 @@ const MODEL_LEGENDS = [
     subtitle: "A continuous scalar diffusion rule for heat-like smoothing and density equalization.",
     experiment: [
       "Watch the dark gaps between the hot disk and its two rings warm up.",
-      "Gold is hot and dark blue is cold. The center starts hottest, the inner ring is cooler and the outer ring is coolest. Each step shares heat with neighboring cells. As the bright edges cool, the gaps brighten and the separate rings start to blend. Try 20 generations per second."
+      "Gold is hot and dark blue is cold. The center starts hottest, the inner ring is cooler and the outer ring is coolest. Each step shares heat with neighboring cells. As the bright edges cool, the gaps brighten and the separate rings start to blend. At 12 generations per second, watch the gaps brighten over the first few seconds."
     ],
     model: [
       "Heat Diffusion uses Matrix 0 as a continuous value between zero and one instead of a binary alive/dead state. Every step replaces each value with a weighted average of itself and the four direct neighbors. The temperature is stored in 256 levels, so very small changes can round away.",
@@ -252,7 +252,7 @@ const MODEL_LEGENDS = [
     experiment: [
       "Watch green gas escape through the open top of the red cup and mix into the dark background.",
       "Imagine two gases. The green cells mark the gas we are tracking. Dark space represents the surrounding, invisible gas. The model tracks one color per site, so the background needs no separate particle layer. The red lines are solid walls.",
-      "At the start all green gas is inside the cup, close to the rim. Try 30 generations per second and look just above the opening. Green specks appear there first, then spread outward. The cloud becomes less concentrated as it mixes. The total number of green cells stays the same. Pause and reset to compare with the original cloud."
+      "At the start all green gas is inside the cup, close to the rim. At the starting speed of 100 generations per second, look just above the opening. Green specks appear there first, then spread outward. The cloud becomes less concentrated as it mixes. The total number of green cells stays the same. Pause and reset to compare with the original cloud."
     ],
     model: [
       "GM Gas represents a dense gas with two colors. Each site outside the walls holds either a marked or an unmarked particle. The colors let you follow mixing even when the total density stays constant.",

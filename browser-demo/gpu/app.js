@@ -19,7 +19,8 @@ const saveState = document.getElementById("saveState");
 const loadState = document.getElementById("loadState");
 const loadStateInput = document.getElementById("loadStateInput");
 const speed = document.getElementById("speed");
-const rates = [0.25, 0.5, 1, 2, 3, 4, 5, 8, 12, 20, 30];
+const rates = [0.25, 0.5, 1, 2, 3, 4, 5, 8, 12, 20, 30, 40, 50, 60, 75, 100];
+speed.max = String(rates.length - 1);
 const brushRadius = document.getElementById("brushRadius");
 const speedLabel = document.getElementById("speedLabel");
 const brushLabel = document.getElementById("brushLabel");
@@ -30,19 +31,18 @@ const birthInput = document.getElementById("birthInput");
 const lifeRules = document.getElementById("lifeRules");
 const statusLine = document.getElementById("statusLine");
 
-const MODEL_NAMES = [
-  "Custom Life",
-  "Primitive Diffusion",
-  "Reversible Parity",
-  "Greenberg-Hastings Waves",
-  "Surface Tension",
-  "Banks Computer",
-  "Heat Diffusion",
-  "GM Gas"
+const models = [
+  { name: "Custom Life", file: "custom-life", rate: 2 },
+  { name: "Primitive Diffusion", file: "primitive-diffusion", rate: 50 },
+  { name: "Reversible Parity", file: "reversible-parity", rate: 8 },
+  { name: "Greenberg-Hastings Waves", file: "waves", rate: 5 },
+  { name: "Surface Tension", file: "surface-tension", rate: 1 },
+  { name: "Banks Computer", file: "banks", rate: 4 },
+  { name: "Heat Diffusion", file: "heat", rate: 12 },
+  { name: "GM Gas", file: "gm-gas", rate: 100 }
 ];
+const MODEL_NAMES = models.map(model => model.name);
 
-const stateFiles = ["custom-life", "primitive-diffusion", "reversible-parity", "waves",
-  "surface-tension", "banks", "heat", "gm-gas"];
 let runner = null;
 let requestId = 0;
 let ready = false;
@@ -1232,12 +1232,16 @@ async function seedRuleState(autoplay = false) {
   canvas.hidden = true;
   statusLine.textContent = "Loading " + MODEL_NAMES[selected] + "…";
   try {
-    const response = await fetch("./states/" + stateFiles[selected] + ".bin");
+    const response = await fetch("./states/" + models[selected].file + ".bin");
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = new Uint8Array(await response.arrayBuffer());
     if (id !== requestId) return;
     if (data.length !== TEXTURE_BYTES) throw new Error("Invalid matrix size");
     runner.upload(data);
+    if (autoplay || mode !== selected) {
+      speed.value = String(rates.indexOf(models[selected].rate));
+      updateSpeed();
+    }
     mode = selected;
     matrixSelect.value = String(VIEW_RULE_OUTPUT);
     if (mode === 0 && autoplay) {
@@ -1290,11 +1294,15 @@ function canvasPoint(event) {
 
 function animationLoop(now) {
   if (ready && running && now >= nextStep) {
-    // Show at most one generation per repaint. Never replay missed time in a burst.
+    // Run consecutive GPU updates before drawing, keeping fractional time between frames.
+    // Drop the backlog after a stall or a suspended tab.
     const interval = 1000 / rates[Number(speed.value)];
-    nextStep = now - nextStep >= interval ? now + interval : nextStep + interval;
-    runner.frame(1);
-    generation++;
+    const due = 1 + Math.floor((now - nextStep) / interval);
+    const stalled = now - nextStep >= 100;
+    const steps = stalled ? 1 : due;
+    nextStep = stalled ? now + interval : nextStep + steps * interval;
+    runner.frame(steps);
+    generation += steps;
     updateGeneration();
   }
   frameCount++;
@@ -1371,7 +1379,7 @@ async function loadMachineState(file) {
   if (data.length !== TEXTURE_BYTES) {
     throw new Error("Machine state matrix data has an unexpected size.");
   }
-  if (!Number.isInteger(payload.mode) || !stateFiles[payload.mode]) {
+  if (!Number.isInteger(payload.mode) || !models[payload.mode]) {
     throw new Error("Unknown model.");
   }
   ++requestId;
@@ -1381,7 +1389,7 @@ async function loadMachineState(file) {
   surviveInput.value = payload.rules?.survive ?? "2,3";
   birthInput.value = payload.rules?.birth ?? "3";
   const rateIndex = rates.indexOf(payload.generationsPerSecond);
-  if (rateIndex !== -1) speed.value = String(rateIndex);
+  speed.value = String(rateIndex === -1 ? rates.indexOf(models[mode].rate) : rateIndex);
   brushRadius.value = String(payload.brushRadius ?? brushRadius.value);
   updateSpeed();
   brushLabel.textContent = brushRadius.value;

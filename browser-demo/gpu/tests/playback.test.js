@@ -47,7 +47,11 @@ async function demo() {
 test("each model replaces every matrix, resets the view, and starts from its own file", async () => {
   const {elements: ui, renderer, frame} = await demo();
   assert.deepEqual(renderer.data, read(names[0]));
+  const defaults = [2, 50, 8, 5, 1, 4, 12, 100];
+  let now = 0;
   for (const [index, name] of names.entries()) {
+    ui.speed.value = "0";
+    ui.speed.input();
     ui.matrixSelect.value = "1";
     ui.matrixSelect.change();
     renderer.data.fill(99);
@@ -59,14 +63,38 @@ test("each model replaces every matrix, resets the view, and starts from its own
     assert.equal(ui.generation.textContent, "0");
     assert.equal(renderer.data.length, 512 * 512 * 4);
     assert.deepEqual(renderer.data, read(name));
-    frame((index + 1) * 500);
+    assert.equal(ui.speedLabel.textContent, String(defaults[index]));
+    now += 1000 / defaults[index];
+    frame(now - 1);
+    assert.equal(ui.generation.textContent, "0");
+    frame(now);
     assert.equal(ui.generation.textContent, "1");
   }
   ui.toggleRun.click();
+  ui.speed.value = "1";
+  ui.speed.input();
   renderer.data.fill(0);
   await ui.seedRule.click();
+  assert.equal(ui.speedLabel.textContent, "0.5");
   assert.deepEqual(renderer.data, read("gm-gas"));
   assert.equal(ui.toggleRun.textContent, "Run");
+});
+
+test("100 generations per second works across display rates without replaying time spent away", async () => {
+  for (const fps of [20, 30, 60, 120]) {
+    const {elements: ui, frame, calls} = await demo();
+    ui.speed.value = ui.speed.max;
+    ui.speed.input();
+    assert.equal(ui.speedLabel.textContent, "100");
+    for (let i = 1; i <= fps * 3; i++) frame(i * 1000 / fps);
+    assert.equal(ui.generation.textContent, "300");
+    assert.equal(calls.reduce((a, b) => a + b, 0), 300);
+    frame(60000);
+    assert.equal(ui.generation.textContent, "301");
+    ui.stepOnce.click();
+    frame(61000);
+    assert.equal(ui.generation.textContent, "302");
+  }
 });
 
 test("slow playback respects elapsed time, pause, single step and inactive tabs", async () => {
