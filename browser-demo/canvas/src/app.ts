@@ -60,7 +60,7 @@ let running = true;
 let generation = 0;
 let activeCount = 0;
 let lastTime = performance.now();
-let frames = 0;
+let frameCount = 0;
 let fpsTime = lastTime;
 let surviveMask = parseRuleMask(surviveInput.value);
 let birthMask = parseRuleMask(birthInput.value);
@@ -347,11 +347,11 @@ function loop(now: number): void {
     putFrame();
     updateStats();
   }
-  frames++;
+  frameCount++;
   if (now - fpsTime >= 500) {
-    const fps = Math.round((frames * 1000) / (now - fpsTime));
+    const fps = Math.round((frameCount * 1000) / (now - fpsTime));
     fpsLabel.textContent = fps.toString();
-    frames = 0;
+    frameCount = 0;
     fpsTime = now;
   }
   lastTime = now;

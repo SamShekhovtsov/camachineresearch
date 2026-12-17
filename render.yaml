@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: ca-machines
+    runtime: static
+    branch: browserMVP1
+    rootDir: browser-demo/canvas
+    autoDeployTrigger: commit
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: SKIP_INSTALL_DEPS
+        value: "true"

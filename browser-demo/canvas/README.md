@@ -1,6 +1,6 @@
 # CA Machines Browser MVP
 
-This branch contains a dependency-free browser demo that uses TypeScript source and a checked-in JavaScript build.
+The demo runs entirely in the browser. Render compiles `src/app.ts` on each deployment.
 
 The implementation keeps simulation and drawing fused in the hot path:
 
@@ -11,19 +11,37 @@ The implementation keeps simulation and drawing fused in the hot path:
 
 ## Run
 
-Open `index.html` directly in a browser, or serve the folder with any static server:
+With Node.js and npm installed, build the same files that Render publishes.
 
 ```powershell
 cd browser-demo\canvas
-python -m http.server 5173
+npm ci --include=dev
+npm run build
 ```
 
-Then open `http://localhost:5173`.
+Open `dist/index.html` in a browser. Run `npm run build` again after editing the source.
 
-No package install is required.
+The original `index.html` and Dockerfile still use the checked-in `app.js` snapshot.
+Render ignores that snapshot. You can deploy changes without updating it.
 
-## Files
+## Deploy on Render
 
-- `src/app.ts` is the TypeScript source.
-- `app.js` is the browser-ready JavaScript generated from the TypeScript source.
-- `index.html` and `styles.css` provide the UI.
+Push the project files, including `package-lock.json` and the repository's
+`render.yaml`, to `browserMVP1`. Keep `dist` and `node_modules` out of Git.
+
+For a new site, choose **New → Blueprint** in Render, connect the GitHub
+repository, select `browserMVP1`, and apply the root-level `render.yaml`.
+
+For an existing static site, update its settings instead of creating a second site.
+
+| Setting | Value |
+| --- | --- |
+| Branch | `browserMVP1` |
+| Root Directory | `browser-demo/canvas` |
+| Build Command | `npm ci --include=dev && npm run build` |
+| Publish Directory | `dist` |
+| Environment variable | `SKIP_INSTALL_DEPS=true` |
+| Auto-Deploy | On Commit |
+
+Changes under `browser-demo/canvas` on the linked branch trigger a deploy.
+TypeScript errors stop the build before publishing.
