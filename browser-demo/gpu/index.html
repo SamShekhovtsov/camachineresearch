@@ -20,7 +20,12 @@
 
       <div class="label-row">
         <label class="field-label" for="modelSelect">Model</label>
-        <button id="legendButton" class="legend-button" type="button">Legend</button>
+        <button id="legendButton" class="legend-button" type="button" aria-haspopup="dialog" aria-controls="legendModal">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+          </svg>
+          Legend
+        </button>
       </div>
       <select id="modelSelect">
         <option value="0">Custom Life</option>

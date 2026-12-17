@@ -29,7 +29,10 @@ async function demo() {
   }
   const env = {
     document: { getElementById: id => elements[id] },
-    window: { CAMachinesLegend: { createLegendController: () => ({ renderIfOpen() {} }) } },
+    window: { CAMachinesLegend: {
+      MODEL_LEGENDS: require("../dist/legend.js").MODEL_LEGENDS,
+      createLegendController: () => ({ renderIfOpen() {} })
+    } },
     performance: { now: () => now },
     requestAnimationFrame(callback) { tick = callback; },
     fetch: async url => ({ok: true, arrayBuffer: async () => fs.readFileSync(path.join(dist, url))}),
@@ -51,6 +54,7 @@ test("each model replaces every matrix, resets the view, and starts from its own
     ui.modelSelect.value = String(index);
     await ui.modelSelect.change();
     assert.equal(renderer.params.mode, index);
+    assert.equal(ui.statusLine.textContent, require("../dist/legend.js").MODEL_LEGENDS[index].experiment[0]);
     assert.equal(renderer.params.viewPlane, 4);
     assert.equal(ui.generation.textContent, "0");
     assert.equal(renderer.data.length, 512 * 512 * 4);
@@ -106,23 +110,35 @@ test("late and malformed responses cannot overwrite the selected model", async (
   assert.equal(ui.field.hidden, false);
 });
 
-test("GM Gas uses the desktop quadrant lattice, an empty wall and binary scattering", () => {
+test("initial experimental data covers 5–25% of Matrix 0 independently of supporting planes", () => {
+  for (const name of names) {
+    const data = read(name);
+    let active = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i]) active++;
+    const fraction = active / (512 * 512);
+    assert.ok(fraction >= 0.05 && fraction <= 0.25, name + " coverage " + fraction);
+  }
+});
+
+test("GM Gas starts inside the cup with the desktop quadrant lattice and full-field scattering", () => {
   const data = read("gm-gas");
-  let walls = 0, left = 0, right = 0, scattering = 0;
+  let walls = 0, tracer = 0, scattering = 0;
   for (let i = 0; i < data.length; i += 4) {
     const x = i / 4 % 512, y = Math.floor(i / 2048);
     assert.equal(data[i + 2], 85 * (2 * (y % 2) + x % 2));
-    const wall = (y === 412 && x >= 206 && x <= 306) ||
-      ((x === 206 || x === 306) && y > 212 && y <= 412);
+    const wall = (y === 412 && x >= 176 && x <= 336) ||
+      ((x === 176 || x === 336) && y >= 212 && y <= 412);
     assert.equal(data[i + 3], wall ? 255 : 0);
     if (wall) { walls++; assert.equal(data[i], 0); }
     assert.ok(data[i] === 0 || data[i] === 255);
     assert.ok(data[i + 1] === 0 || data[i + 1] === 255);
     scattering += data[i + 1] / 255;
-    if (x < 192) left += data[i] / 255;
-    else right += data[i] / 255;
+    if (data[i]) {
+      assert.ok(x > 176 && x < 336 && y >= 212 && y < 412);
+      tracer++;
+    }
   }
-  assert.equal(walls, 499);
-  assert.ok(left > 60000 && right > 25000 && left > right);
+  assert.equal(walls, 561);
+  assert.equal(tracer, 14445);
   assert.ok(Math.abs(scattering - 131072) < 2000);
 });

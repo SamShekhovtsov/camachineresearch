@@ -29,11 +29,11 @@ parity the clockwise input. Scattering evolves even in blocked cells by
 GPU output textures serve as the desktop's temporary matrices 4–6.
 
 The desktop inserts a chamber on the first call, with walls at columns 300
-and 400 on rows 401–600 and a floor on row 600. The 512-grid preset translates
-this chamber 94 columns left and 188 rows up so it fits without resizing or
-changing phase alignment. The chamber is part of the file and can be edited.
-The dense left strip and scattering bits are a reproducible demonstration
-chosen for the browser. The C# rule does not specify those initial particles.
+and 400 on rows 401–600 and a floor on row 600. The 512-grid preset uses
+a wider cup at columns 176 and 336 on rows 212–412, open at the top.
+The preset places 14,445 marked particles just inside the opening. Unmarked
+sites outside the walls represent the background gas. Scattering and phase
+cover the whole field. The C# rule does not specify initial particle positions.
 
 ## Other models
 

@@ -131,6 +131,7 @@ test("legend metadata covers every browser model", () => {
   assert.equal(legendModule.MODEL_LEGENDS.length, MODEL_NAMES.length);
   for (const legend of legendModule.MODEL_LEGENDS) {
     assert.ok(legend.subtitle.length > 0);
+    assert.ok(legend.experiment.length >= 2);
     assert.ok(legend.model.length >= 1);
     assert.ok(legend.rule.length >= 1);
     assert.equal(legend.matrices.length, 4);
@@ -169,11 +170,16 @@ test("legend controller opens, rerenders, closes, and unregisters handlers", () 
   assert.ok(documentRef.body.classList.contains("modal-open"));
   assert.match(collectText(elements.body), /Core Cell Rule/);
   assert.match(collectText(elements.body), /Matrix Pane Roles/);
+  assert.match(collectText(elements.body), /What to watch.*pulsar/);
 
   mode = 3;
   controller.renderIfOpen();
   assert.equal(elements.title.textContent, "Greenberg-Hastings Waves");
   assert.match(elements.subtitle.textContent, /excitable-media/);
+
+  mode = 7;
+  controller.renderIfOpen();
+  assert.match(collectText(elements.body), /green gas.*red cup.*invisible gas/);
 
   documentRef.dispatchEvent({ type: "keydown", key: "Escape" });
   assert.equal(elements.modal.hidden, true);

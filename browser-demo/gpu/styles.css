@@ -100,12 +100,25 @@ p {
 
 .legend-button {
   width: auto;
-  height: 28px;
-  padding: 0 10px;
-  border-color: rgba(96, 198, 255, 0.55);
-  color: #dff4ff;
-  background: rgba(96, 198, 255, 0.12);
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid #ffe1a0;
+  color: #251c09;
+  background: var(--gold);
+  font-size: 14px;
+}
+
+.legend-button:hover {
+  background: #ffdd8b;
+  border-color: #fff1cd;
+}
+
+.legend-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }
 
 select,
@@ -273,6 +286,25 @@ button:active {
 
 .legend-section p {
   margin: 0 0 10px;
+}
+
+.legend-body > .legend-section:first-child {
+  border-left: 3px solid var(--gold);
+  background: #252e30;
+  padding: 16px 20px;
+}
+
+.legend-body > .legend-section:first-child h3 {
+  color: var(--gold);
+}
+
+.legend-body > .legend-section:first-child p {
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.legend-body > .legend-section:first-child p:last-child {
+  margin-bottom: 0;
 }
 
 .legend-list {

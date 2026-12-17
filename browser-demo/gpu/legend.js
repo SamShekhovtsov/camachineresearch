@@ -1,11 +1,13 @@
 "use strict";
 
-;
-
 (function initLegendModule(root) {
 const MODEL_LEGENDS = [
   {
     subtitle: "A configurable Life-like cellular automaton using the classic birth/survival notation.",
+    experiment: [
+      "Watch the small green shape in the center. It repeats every three steps.",
+      "The ring is made of copies of the same oscillator, called a pulsar. With the default Life rules, each one cycles through three shapes while staying in place. Pause and press Step three times to see the whole ring return to its starting shape."
+    ],
     model: [
       "This model is the familiar Conway-style starting point: a two-state grid where every cell is either empty or active, and the future is decided only by the local neighborhood. It is useful because extremely small rules create stable objects, oscillators, gliders, collisions, and computation-like signal behavior.",
       "The browser demo keeps the Life rule editable. The default values are Survive 2,3 and Birth 3, which is Conway's standard B3/S23 rule. Changing those two text boxes turns the same engine into a broader family of Life-like automata for exploring morphology, stability, and emergent complexity.",
@@ -37,6 +39,10 @@ const MODEL_LEGENDS = [
   },
   {
     subtitle: "A small transport-and-scattering rule based on the original Primitive Diffusion mode.",
+    experiment: [
+      "Watch the green dye spread sideways. Its top and bottom stay level.",
+      "Each row through the stripe starts with the same amount of dye. Particles can trade places only with a neighbor in the same row. The edges become fuzzy as the dye spreads left and right, but each row keeps its original particle count. Try 20 generations per second to see the stripe widen."
+    ],
     model: [
       "Primitive Diffusion is a deliberately compact diffusion emulator from the original CA Machines code. Its localized description says that cells diffuse along horizontal lines. In the GPU port, the model keeps that spirit: Matrix 0 is transported from one neighbor or left in place, while Matrix 1 supplies scattering bits and Matrix 2 alternates the transport phase.",
       "The result is closer to a lattice transport toy than to the heat equation. It is useful for showing how diffusion-like spreading can arise from discrete particle movement, local collisions, and alternating phases. When Matrix 1 contains random noise, Matrix 0 material breaks into streams, mixes, and redistributes.",
@@ -68,10 +74,14 @@ const MODEL_LEGENDS = [
   },
   {
     subtitle: "A second-order parity rule showing how the previous generation can make a CA time reversible.",
+    experiment: [
+      "Watch the blue disk break into ripples. Purple shows the previous generation.",
+      "The current disk and its memory start out identical. After one step the uniform center cancels out, leaving activity along the rim. Blue marks current cells, purple marks cells active only on the previous step, and cyan marks overlap. Switch between Matrix 0 and Matrix 1 while paused to compare the two moments."
+    ],
     model: [
       "Reversible Parity demonstrates the link between past and future. The original project description calls it a simple example of reversibility: the next state depends on the current center cell, its four direct neighbors, and the center cell from the previous generation.",
       "The important idea is second-order time. Instead of storing only the present, the rule stores the present and previous state. Because XOR is its own inverse, the same information can be used to reconstruct the past from the future. This is why the model is relevant to reversible computation, digital physics, and low-dissipation logical systems.",
-      "Visually, random starts often produce crisp interference-like textures. These should be read as parity waves in a discrete binary field rather than as quantum amplitudes. The educational value is that it makes reversibility visible, inspectable, and editable."
+      "A single starting disk reveals how local changes at a boundary generate a larger, symmetric pattern."
     ],
     rule: [
       "For each cell, the shader reads Matrix 0 at the center and four von Neumann neighbors: north, south, west, and east. It computes parity = center XOR north XOR south XOR west XOR east.",
@@ -99,6 +109,10 @@ const MODEL_LEGENDS = [
   },
   {
     subtitle: "A two-plane excitable-media automaton for traveling waves, refractory tails, and spiral behavior.",
+    experiment: [
+      "Watch two gold waves meet. The fronts disappear where they touch.",
+      "Two disks fire together. Gold marks newly excited cells. The gray band behind each front is recovering and cannot fire immediately. Around generation 24 the inner fronts meet and stop, while the outer fronts keep spreading. Try Reset model and Step to see why each center goes dark."
+    ],
     model: [
       "The Greenberg-Hastings model is a classic cellular automaton for excitable media. The original project notes that it allows the study of wave behavior at different frequencies. The GPU version implements a compact three-state cycle using two matrices: resting, active, and refractory.",
       "This is useful for explaining systems that are quiet until stimulated, fire once, then need recovery time before firing again. That structure appears in nerve pulses, cardiac tissue, chemical reaction waves, epidemic-like fronts, and other excitable systems.",
@@ -130,9 +144,13 @@ const MODEL_LEGENDS = [
   },
   {
     subtitle: "A Vichniac-style voting rule that smooths domains and behaves like discrete surface tension.",
+    experiment: [
+      "Compare the two green drops. The right one starts full of small holes.",
+      "Both drops have the same radius. The solid drop on the left is a reference. On the right, the neighbors around an isolated gap usually fill it in, while larger holes can survive. Pause, reset and take a few steps to see the difference before most of the gaps close."
+    ],
     model: [
       "Surface Tension is the browser version of the original Vishniac/Vichniac voting option. The localized project description says it is based on cell voting and can model continuum-like surface-tension phenomena.",
-      "The model starts from a binary mixture and repeatedly lets each cell adopt a local vote from its Moore neighborhood. Small islands shrink, jagged edges round off, and large regions coarsen into smoother domains. This is why voting cellular automata are often used as simple discrete analogues for annealing, phase separation, and curvature-driven boundary motion.",
+      "Each cell votes with its eight neighbors. Isolated specks and holes can disappear as larger regions settle into smoother shapes. This is why voting cellular automata are often used as simple discrete analogues for annealing, phase separation, and curvature-driven boundary motion.",
       "The exact threshold in this project is not a plain majority rule. It uses the same count cases from the original source: counts greater than five become one, and count four also becomes one. Count five becomes zero, which gives the rule its particular edge behavior."
     ],
     rule: [
@@ -161,6 +179,10 @@ const MODEL_LEGENDS = [
   },
   {
     subtitle: "A one-plane computation-oriented CA inspired by Banks, von Neumann, and Codd traditions.",
+    experiment: [
+      "Which shape loses its solid center first, the square or the diamond?",
+      "The two shapes start with nearly equal areas. The square has four exposed corners. The diamond presents a staircase of corners along every edge. Each corner cell with two adjacent neighbors switches off, so the diamond shrinks faster and leaves a thin cross. Compare the outlines after 25 steps."
+    ],
     model: [
       "Banks Computer is the GPU implementation of the original BenksComp mode. The localized source text describes it as a simple Banks approach suitable for building computation circuits of arbitrary complexity, and places it in the lineage of von Neumann, Banks, and E. F. Codd.",
       "This particular browser rule is much smaller than Banks' full universal construction. Treat it as an experimental computation medium: the local configuration of four direct neighbors controls whether a cell is preserved, erased, or created. Patterns can therefore carry, block, and transform binary structure.",
@@ -192,8 +214,12 @@ const MODEL_LEGENDS = [
   },
   {
     subtitle: "A continuous scalar diffusion rule for heat-like smoothing and density equalization.",
+    experiment: [
+      "Watch the dark gaps between the hot disk and its two rings warm up.",
+      "Gold is hot and dark blue is cold. The center starts hottest, the inner ring is cooler and the outer ring is coolest. Each step shares heat with neighboring cells. As the bright edges cool, the gaps brighten and the separate rings start to blend. Try 20 generations per second."
+    ],
     model: [
-      "Heat Diffusion uses Matrix 0 as a continuous value between zero and one instead of a binary alive/dead state. Every step replaces each value with a weighted average of itself and the four direct neighbors. Random initial hot cells rapidly smooth into broader gradients.",
+      "Heat Diffusion uses Matrix 0 as a continuous value between zero and one instead of a binary alive/dead state. Every step replaces each value with a weighted average of itself and the four direct neighbors. The temperature is stored in 256 levels, so very small changes can round away.",
       "This is the most PDE-like model in the current GPU demo. It is a simple explicit finite-difference stencil for diffusion: local averaging causes sharp peaks to flatten, cold regions to warm, and the field to approach spatial equilibrium.",
       "It is useful for explaining thermal conduction, concentration diffusion, image blur, and relaxation processes. It is intentionally simple and qualitative; it is not yet calibrated with physical units, boundary conditions, or material-specific diffusion coefficients."
     ],
@@ -223,10 +249,14 @@ const MODEL_LEGENDS = [
   },
   {
     subtitle: "A dense lattice-gas model with colored-particle collisions, scattering bits, phase rotation, and walls.",
+    experiment: [
+      "Watch green gas escape through the open top of the red cup and mix into the dark background.",
+      "Imagine two gases. The green cells mark the gas we are tracking. Dark space represents the surrounding, invisible gas. The model tracks one color per site, so the background needs no separate particle layer. The red lines are solid walls.",
+      "At the start all green gas is inside the cup, close to the rim. Try 30 generations per second and look just above the opening. Green specks appear there first, then spread outward. The cloud becomes less concentrated as it mixes. The total number of green cells stays the same. Pause and reset to compare with the original cloud."
+    ],
     model: [
-      "GM Gas migrates the original GM_GAS mode from the desktop project. The localized source description describes it as a dense gas model with collisions of colored particles, useful for studying diffusion and the establishment of thermal equilibrium.",
-      "This is a lattice-gas cellular automaton: particles live on a discrete grid, move through local phase-dependent neighborhoods, and are blocked or reflected by walls and collision configurations. It is not a continuum fluid solver; its value is that macroscopic mixing emerges from local Boolean movement and collision rules.",
-      "At generation zero, the left strip is dense (64% particle probability) and the rest is sparse (18%). A red U-shaped wall opens upward. Watch green particles exchange positions or pause and use Step to follow a single update."
+      "GM Gas represents a dense gas with two colors. Each site outside the walls holds either a marked or an unmarked particle. The colors let you follow mixing even when the total density stays constant.",
+      "Particles exchange places within small blocks. Wall contact and diagonal collisions keep the colors in place for a step. Repeated exchanges across shifting blocks produce diffusion."
     ],
     rule: [
       "Each cell reads Matrix 2 as a four-state quadrant phase: 0, 1, 2, or 3. The phase selects a rotated triplet of incoming neighbor samples: clockwise, counterclockwise, and opposite.",
@@ -236,8 +266,8 @@ const MODEL_LEGENDS = [
       "If the wall test or collision test is true, Matrix 0 keeps the center particle value. Otherwise the rule chooses either the counterclockwise or clockwise incoming particle: if center.Matrix1 XOR clockwise.Matrix1 XOR counterclockwise.Matrix1 XOR opposite.Matrix1 is zero, choose counterclockwise; otherwise choose clockwise."
     ],
     matrices: [
-      ["Matrix 0", "Particle/material occupancy. This is the main modeled output shown in CA rule output."],
-      ["Matrix 1", "A fixed pattern of scattering bits controls clockwise and counterclockwise movement. Random Matrix changes the pattern. Reset model restores it."],
+      ["Matrix 0", "Green marks the tracked gas (1). Dark cells outside the walls represent the surrounding gas (0)."],
+      ["Matrix 1", "Scattering bits evolve across the entire grid and choose the direction of each exchange. Reset model restores the initial pattern."],
       ["Matrix 2", "Every 2×2 block starts with phases 0, 1 across the top and 2, 3 below. Each step replaces phase p with 3 − p, shifting the block boundaries. Reset model restores this pattern."],
       ["Matrix 3", "Wall and obstacle plane. Particles are blocked when the current local collision neighborhood touches this plane."]
     ],
@@ -358,6 +388,8 @@ function createLegendController(options) {
     title.textContent = modelNames[mode] || "Model";
     subtitle.textContent = legend.subtitle;
     body.replaceChildren();
+    body.scrollTop = 0;
+    appendLegendSection(documentRef, body, "What to watch", legend.experiment);
     appendLegendSection(documentRef, body, "1. Model And Physical Meaning", legend.model);
     appendLegendSection(documentRef, body, "2. Core Cell Rule", buildRuleParagraphs(legend, mode, getLifeRules()));
     appendMatrixRoles(documentRef, body, legend.matrices);

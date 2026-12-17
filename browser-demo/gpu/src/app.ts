@@ -1246,6 +1246,7 @@ async function seedRuleState(autoplay = false) {
     }
     generation = 0;
     syncParams();
+    statusLine.textContent = window.CAMachinesLegend.MODEL_LEGENDS[mode].experiment[0];
     canvas.hidden = false;
     renderCurrent();
     updateGeneration();

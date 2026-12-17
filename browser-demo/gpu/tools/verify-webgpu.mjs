@@ -7,9 +7,9 @@ import { create, globals } from "webgpu";
 
 // SHA-256 of the concatenated 100 lowercase hex digests from DesktopReference.cs.
 const cases = [
-  [7, "gm-gas", "b96639140cfc15cda626f4d6615d24ae8063eb6c13a3e9e55067badbf6a79215"],
-  [1, "primitive-diffusion", "537ca3ddff34646715da399dc5a634da95adfe444619fe6749e90ee4ffe24f28"],
-  [3, "waves", "63b29d06d7f939d03407f7d8d602207d48991ce2442a009cced58f05bfe5ef1d"]
+  [7, "gm-gas", "7bcb431ca030b340761d14f6c032d4d5d837c35ae2f206cf82624123d6e7b088"],
+  [1, "primitive-diffusion", "c351ff1babd76078db93e229d24058eac49f215ab38601900c8fa9c6d1c44210"],
+  [3, "waves", "9b567e0f8e8bf0170575ede9e736b31e375cf5a4d11c72cc860830704d791303"]
 ];
 
 // Use the same compiled compute/render pipelines with an offscreen render target.

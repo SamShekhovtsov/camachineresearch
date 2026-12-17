@@ -23,24 +23,51 @@ function write(name, fill) {
 }
 
 const bit = condition => condition ? 255 : 0;
-write("custom-life", (x, y, r) => [bit(r() < 0.28)]);
+const disk = (x, y, radius) => x*x + y*y <= radius*radius;
+
+// Period-three Life pulsars, with room for each oscillator's largest phase.
+write("custom-life", (x, y) => {
+  const dx = x - 256, dy = y - 256;
+  const col = Math.round(dx / 17), row = Math.round(dy / 17);
+  const radius2 = col*col + row*row;
+  if (radius2 > 100 || (radius2 > 0 && radius2 < 13)) return [0];
+  const a = Math.abs(dx - col * 17), b = Math.abs(dy - row * 17);
+  const arm = (u, v) => (u === 1 || u === 6) && v >= 2 && v <= 4;
+  return [bit(arm(a, b) || arm(b, a))];
+});
+
+// A vertical dye column can broaden horizontally but cannot leave its rows.
 write("primitive-diffusion", (x, y, r) => [
-  bit(x >= 180 && x < 332 && r() < 0.8), bit(r() < 0.5), bit(x & 1)
+  bit(x >= 223 && x < 289 && y >= 128 && y < 384), bit(r() < 0.5), bit(x & 1)
 ]);
+
+// Equal current and previous planes cancel the uniform interior on the first tick.
 write("reversible-parity", (x, y) => [
-  bit((x % 128 - 64) ** 2 + (y % 128 - 64) ** 2 < 14 ** 2),
-  bit((x % 128 - 64) ** 2 + (y % 128 - 64) ** 2 < 10 ** 2)
+  bit(disk(x-256, y-256, 78)), bit(disk(x-256, y-256, 78))
 ]);
-write("waves", (x, y) => [bit((x % 96 - 48) ** 2 + (y % 96 - 48) ** 2 < 16)]);
-write("surface-tension", (x, y, r) => [bit(r() < 0.48)]);
-write("banks", (x, y, r) => [bit(r() < 0.28)]);
-write("heat", (x, y, r) => [r() < 0.18 ? Math.floor(120 + 135 * r()) : 0]);
+write("waves", (x, y) => [bit(disk(x-184, y-256, 48) || disk(x-328, y-256, 48))]);
+write("surface-tension", (x, y, r) => {
+  const solid = disk(x-164, y-256, 68);
+  const porous = disk(x-348, y-256, 68) && r() < 0.7;
+  return [bit(solid || porous)];
+});
+write("banks", (x, y) => {
+  const square = Math.max(Math.abs(x-160), Math.abs(y-256)) <= 56;
+  const diamond = Math.abs(x-352) + Math.abs(y-256) <= 80;
+  return [bit(square || diamond)];
+});
+write("heat", (x, y) => {
+  const radius = Math.hypot(x-256, y-256);
+  if (radius <= 48) return [255];
+  if (radius >= 54 && radius <= 70) return [160];
+  if (radius >= 76 && radius <= 90) return [96];
+  return [0];
+});
 write("gm-gas", (x, y, r) => {
-  // Translate the original 700-grid chamber by even offsets to preserve block parity.
-  const k = x + 94, j = y + 188;
-  const wall = (j === 600 && k >= 300 && k <= 400) ||
-    ((k === 300 || k === 400) && j > 400 && j <= 600);
-  const particle = !wall && r() < (x < 192 ? 0.64 : 0.18);
+  // Put the tracer just inside the open rim so diffusion is visible immediately.
+  const wall = (y === 412 && x >= 176 && x <= 336) ||
+    ((x === 176 || x === 336) && y >= 212 && y <= 412);
+  const particle = y >= 212 && disk(x-256, y-266, 70);
   const phase = (y & 1) * 2 + (x & 1);
   return [bit(particle), bit(r() < 0.5), phase * 85, bit(wall)];
 });
