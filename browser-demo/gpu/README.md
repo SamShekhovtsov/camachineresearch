@@ -13,13 +13,22 @@ The app uses WebGPU when available and falls back to WebGL2.
 
 ## Interaction
 
-- Use `Model` to choose the active CA rule.
+- Selecting a model restores all four saved matrices at generation zero, shows the composite output and starts playback.
+- Adjust **Generations per second** from 0.25 (one update every four seconds) to 30. The default is 2. Step pauses and advances exactly once. FPS counts display callbacks, independent of the simulation rate.
 - Use `Display / edit matrix` to switch between composite rule output and raw Matrix 0-3 views.
 - Select Matrix 0-3 to clear it, randomize it, or paint directly on the canvas.
 - Left-drag paints ones into the selected matrix; right-drag erases to zero.
-- `Seed Rule` initializes all matrices with a useful starting state for the selected model.
+- `Reset model` restores the same starting matrices and keeps the current playback speed and pause state.
 - `Save State` exports the active rule, settings, generation, and all four matrices to a `.camgpu` file.
 - `Load State` restores a saved `.camgpu` file.
+
+## Starting states
+
+Each file in `states/` stores one complete 512×512 grid in row-major order from
+the top left. Four bytes per cell encode matrices 0–3 in RGBA order. Binary
+values are 0 or 255. GM Gas phases use 0, 85, 170 and 255. Heat uses scalar bytes.
+The files are served alongside the scripts. Run `node tools/generate-states.cjs`
+only to deliberately regenerate the snapshots. See [rule audit](RULES.md).
 
 ## Run
 

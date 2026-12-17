@@ -18,9 +18,10 @@ const randomMatrix = document.getElementById("randomMatrix") as HTMLButtonElemen
 const saveState = document.getElementById("saveState");
 const loadState = document.getElementById("loadState");
 const loadStateInput = document.getElementById("loadStateInput") as HTMLInputElement;
-const stepsPerFrame = document.getElementById("stepsPerFrame") as HTMLInputElement;
+const speed = document.getElementById("speed") as HTMLInputElement;
+const rates = [0.25, 0.5, 1, 2, 3, 4, 5, 8, 12, 20, 30];
 const brushRadius = document.getElementById("brushRadius") as HTMLInputElement;
-const stepsLabel = document.getElementById("stepsLabel");
+const speedLabel = document.getElementById("speedLabel");
 const brushLabel = document.getElementById("brushLabel");
 const generationLabel = document.getElementById("generation");
 const fpsLabel = document.getElementById("fps");
@@ -40,7 +41,12 @@ const MODEL_NAMES = [
   "GM Gas"
 ];
 
+const stateFiles = ["custom-life", "primitive-diffusion", "reversible-parity", "waves",
+  "surface-tension", "banks", "heat", "gm-gas"];
 let runner = null;
+let requestId = 0;
+let ready = false;
+let nextStep = 0;
 let running = true;
 let pointerDown = false;
 let generation = 0;
@@ -190,72 +196,41 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   }
 
   if (params.mode == 6u) {
-    let value = (center.r * 4.0 + north.r + south.r + west.r + east.r) / 8.0;
+    // Average in byte space with explicit half-up rounding on both backends.
+    let sum = 4u * u32(round(center.r * 255.0)) + u32(round(north.r * 255.0)) +
+      u32(round(south.r * 255.0)) + u32(round(west.r * 255.0)) + u32(round(east.r * 255.0));
+    let value = f32((sum + 4u) / 8u) / 255.0;
     textureStore(stateOut, vec2i(x, y), vec4f(value, center.g, center.b, center.a));
     return;
   }
 
   if (params.mode == 7u) {
     let phase = quadPhase(center.b);
-    var cwA = 0.0;
-    var ccwA = 0.0;
-    var oppA = 0.0;
-    var cwB = 0u;
-    var ccwB = 0u;
-    var oppB = 0u;
-    var cw1 = 0u;
-    var ccw1 = 0u;
-    var opp1 = 0u;
-
-    if (phase == 0u) {
-      cwA = south.r;
-      ccwA = east.r;
-      oppA = se.r;
-      cwB = alive(south.a);
-      ccwB = alive(east.a);
-      oppB = alive(se.a);
-      cw1 = alive(south.g);
-      ccw1 = alive(east.g);
-      opp1 = alive(se.g);
-    } else if (phase == 1u) {
-      cwA = east.r;
-      ccwA = north.r;
-      oppA = ne.r;
-      cwB = alive(east.a);
-      ccwB = alive(north.a);
-      oppB = alive(ne.a);
-      cw1 = alive(east.g);
-      ccw1 = alive(north.g);
-      opp1 = alive(ne.g);
+    // GM_GAS.Test uses j = row (y), k = column (x). Each block rotates as a unit.
+    var cw = east;
+    var ccw = south;
+    var opp = se;
+    if (phase == 1u) {
+      cw = south;
+      ccw = west;
+      opp = sw;
     } else if (phase == 2u) {
-      cwA = west.r;
-      ccwA = south.r;
-      oppA = sw.r;
-      cwB = alive(west.a);
-      ccwB = alive(south.a);
-      oppB = alive(sw.a);
-      cw1 = alive(west.g);
-      ccw1 = alive(south.g);
-      opp1 = alive(sw.g);
-    } else {
-      cwA = north.r;
-      ccwA = west.r;
-      oppA = nw.r;
-      cwB = alive(north.a);
-      ccwB = alive(west.a);
-      oppB = alive(nw.a);
-      cw1 = alive(north.g);
-      ccw1 = alive(west.g);
-      opp1 = alive(nw.g);
+      cw = north;
+      ccw = east;
+      opp = ne;
+    } else if (phase == 3u) {
+      cw = west;
+      ccw = north;
+      opp = nw;
     }
-
-    let wall = ((oppB | ccwB | cwB | alive(center.a)) != 0u);
-    let collision = (alive(center.r) == alive(oppA)) && (alive(cwA) == alive(ccwA)) && (alive(center.r) != alive(cwA));
-    let nextScatter = (opp1 & ccw1) ^ cw1 ^ alive(center.g);
-    let selector = alive(center.g) ^ cw1 ^ ccw1 ^ opp1;
+    let wall = (alive(center.a) | alive(cw.a) | alive(ccw.a) | alive(opp.a)) != 0u;
+    let collision = (alive(center.r) == alive(opp.r)) &&
+      (alive(cw.r) == alive(ccw.r)) && (alive(center.r) != alive(cw.r));
+    let nextScatter = (alive(opp.g) & alive(ccw.g)) ^ alive(cw.g) ^ alive(center.g);
+    let selector = alive(center.g) ^ alive(cw.g) ^ alive(ccw.g) ^ alive(opp.g);
     var nextA = center.r;
     if (!wall && !collision) {
-      nextA = select(cwA, ccwA, selector == 0u);
+      nextA = select(cw.r, ccw.r, selector == 0u);
     }
 
     textureStore(stateOut, vec2i(x, y), vec4f(nextA, bitToFloat(nextScatter), quadPhaseToFloat(3u - phase), center.a));
@@ -581,72 +556,40 @@ void main() {
   }
 
   if (uMode == 6) {
-    float value = (center.r * 4.0 + north.r + south.r + west.r + east.r) / 8.0;
+    int sum = 4 * int(round(center.r * 255.0)) + int(round(north.r * 255.0)) +
+      int(round(south.r * 255.0)) + int(round(west.r * 255.0)) + int(round(east.r * 255.0));
+    float value = float((sum + 4) / 8) / 255.0;
     outState = vec4(value, center.g, center.b, center.a);
     return;
   }
 
   if (uMode == 7) {
     int phase = quadPhase(center.b);
-    float cwA = 0.0;
-    float ccwA = 0.0;
-    float oppA = 0.0;
-    int cwB = 0;
-    int ccwB = 0;
-    int oppB = 0;
-    int cw1 = 0;
-    int ccw1 = 0;
-    int opp1 = 0;
-
-    if (phase == 0) {
-      cwA = south.r;
-      ccwA = east.r;
-      oppA = se.r;
-      cwB = alive(south.a);
-      ccwB = alive(east.a);
-      oppB = alive(se.a);
-      cw1 = alive(south.g);
-      ccw1 = alive(east.g);
-      opp1 = alive(se.g);
-    } else if (phase == 1) {
-      cwA = east.r;
-      ccwA = north.r;
-      oppA = ne.r;
-      cwB = alive(east.a);
-      ccwB = alive(north.a);
-      oppB = alive(ne.a);
-      cw1 = alive(east.g);
-      ccw1 = alive(north.g);
-      opp1 = alive(ne.g);
+    // GM_GAS.Test uses j = row (y), k = column (x). Each block rotates as a unit.
+    vec4 cw = east;
+    vec4 ccw = south;
+    vec4 opp = se;
+    if (phase == 1) {
+      cw = south;
+      ccw = west;
+      opp = sw;
     } else if (phase == 2) {
-      cwA = west.r;
-      ccwA = south.r;
-      oppA = sw.r;
-      cwB = alive(west.a);
-      ccwB = alive(south.a);
-      oppB = alive(sw.a);
-      cw1 = alive(west.g);
-      ccw1 = alive(south.g);
-      opp1 = alive(sw.g);
-    } else {
-      cwA = north.r;
-      ccwA = west.r;
-      oppA = nw.r;
-      cwB = alive(north.a);
-      ccwB = alive(west.a);
-      oppB = alive(nw.a);
-      cw1 = alive(north.g);
-      ccw1 = alive(west.g);
-      opp1 = alive(nw.g);
+      cw = north;
+      ccw = east;
+      opp = ne;
+    } else if (phase == 3) {
+      cw = west;
+      ccw = north;
+      opp = nw;
     }
-
-    bool wall = (oppB | ccwB | cwB | alive(center.a)) != 0;
-    bool collision = alive(center.r) == alive(oppA) && alive(cwA) == alive(ccwA) && alive(center.r) != alive(cwA);
-    int nextScatter = (opp1 & ccw1) ^ cw1 ^ alive(center.g);
-    int selector = alive(center.g) ^ cw1 ^ ccw1 ^ opp1;
+    bool wall = (alive(center.a) | alive(cw.a) | alive(ccw.a) | alive(opp.a)) != 0;
+    bool collision = (alive(center.r) == alive(opp.r)) &&
+      (alive(cw.r) == alive(ccw.r)) && (alive(center.r) != alive(cw.r));
+    int nextScatter = (alive(opp.g) & alive(ccw.g)) ^ alive(cw.g) ^ alive(center.g);
+    int selector = alive(center.g) ^ alive(cw.g) ^ alive(ccw.g) ^ alive(opp.g);
     float nextA = center.r;
     if (!wall && !collision) {
-      nextA = selector == 0 ? ccwA : cwA;
+      nextA = selector == 0 ? ccw.r : cw.r;
     }
 
     outState = vec4(nextA, bitToFloat(nextScatter), quadPhaseToFloat(3 - phase), center.a);
@@ -751,7 +694,9 @@ vec4 matrixColor(vec4 s, int plane) {
 }
 
 void main() {
-  vec4 s = texelFetch(uState, ivec2(gl_FragCoord.xy), 0);
+  // Compute, files and pointer input all use row zero at the top.
+  ivec2 pixel = ivec2(gl_FragCoord.xy);
+  vec4 s = texelFetch(uState, ivec2(pixel.x, textureSize(uState, 0).y - 1 - pixel.y), 0);
 
   if (uViewPlane < 4) {
     outColor = matrixColor(s, uViewPlane);
@@ -1044,6 +989,7 @@ class WebGlRunner {
       throw new Error("WebGL2 is not available");
     }
     this.gl = gl;
+    gl.disable(gl.DITHER);
     this.textures = [];
     this.currentIndex = 0;
     this.params = makeParams();
@@ -1081,7 +1027,7 @@ class WebGlRunner {
     gl.uniform1i(gl.getUniformLocation(this.editProgram, "uEditMode"), editMode);
     gl.uniform1i(gl.getUniformLocation(this.editProgram, "uEditPlane"), plane);
     gl.uniform1i(gl.getUniformLocation(this.editProgram, "uMouseX"), x);
-    gl.uniform1i(gl.getUniformLocation(this.editProgram, "uMouseY"), GRID - 1 - y);
+    gl.uniform1i(gl.getUniformLocation(this.editProgram, "uMouseY"), y);
     gl.uniform1i(gl.getUniformLocation(this.editProgram, "uBrushRadius"), radius);
     gl.uniform1i(gl.getUniformLocation(this.editProgram, "uBrushValue"), value);
     gl.uniform1i(gl.getUniformLocation(this.editProgram, "uSeed"), seed);
@@ -1228,59 +1174,17 @@ function parseRuleMask(value) {
   return mask;
 }
 
-function makeInitialState() {
-  const data = new Uint8Array(TEXTURE_BYTES);
-  for (let y = 0; y < GRID; y++) {
-    for (let x = 0; x < GRID; x++) {
-      const i = (y * GRID + x) * BYTES_PER_PIXEL;
-      const r = Math.random();
-      if (mode === 1) {
-        data[i] = r > 0.72 ? 255 : 0;
-        data[i + 1] = Math.random() > 0.5 ? 255 : 0;
-        data[i + 2] = ((x + y) & 1) ? 255 : 0;
-        data[i + 3] = 0;
-      } else if (mode === 2) {
-        data[i] = r > 0.72 ? 255 : 0;
-        data[i + 1] = Math.random() > 0.72 ? 255 : 0;
-        data[i + 2] = 0;
-        data[i + 3] = 0;
-      } else if (mode === 3) {
-        data[i] = r > 0.985 ? 255 : 0;
-        data[i + 1] = 0;
-        data[i + 2] = 0;
-        data[i + 3] = 0;
-      } else if (mode === 4) {
-        data[i] = r > 0.52 ? 255 : 0;
-        data[i + 1] = 0;
-        data[i + 2] = 0;
-        data[i + 3] = 0;
-      } else if (mode === 6) {
-        data[i] = r > 0.82 ? Math.floor(120 + Math.random() * 135) : 0;
-        data[i + 1] = 0;
-        data[i + 2] = 0;
-        data[i + 3] = 0;
-      } else if (mode === 7) {
-        const wallX = Math.floor(GRID * 0.76);
-        const wallLeft = Math.floor(GRID * 0.52);
-        const wallTop = Math.floor(GRID * 0.38);
-        const wallBottom = Math.floor(GRID * 0.54);
-        const wall = (x === wallX && y >= wallTop && y <= wallBottom) ||
-          ((y === wallTop || y === wallBottom) && x > wallLeft && x <= wallX);
-        const density = x < GRID * 0.45 ? 0.64 : 0.18;
-        const phase = (x & 1) === 0 ? ((y & 1) === 0 ? 0 : 1) : ((y & 1) === 0 ? 2 : 3);
-        data[i] = r < density && !wall ? 255 : 0;
-        data[i + 1] = Math.random() > 0.5 ? 255 : 0;
-        data[i + 2] = Math.round((phase / 3) * 255);
-        data[i + 3] = wall ? 255 : 0;
-      } else {
-        data[i] = r > 0.72 ? 255 : 0;
-        data[i + 1] = 0;
-        data[i + 2] = 0;
-        data[i + 3] = 0;
-      }
-    }
-  }
-  return data;
+function setRunning(value: boolean) {
+  running = value;
+  toggleRun.textContent = running ? "Pause" : "Run";
+  nextStep = performance.now() + 1000 / rates[Number(speed.value)];
+}
+
+function updateSpeed() {
+  const rate = rates[Number(speed.value)];
+  speedLabel.textContent = String(rate);
+  speed.setAttribute("aria-valuetext", rate + " generations per second");
+  nextStep = performance.now() + 1000 / rate;
 }
 
 async function createRunner() {
@@ -1293,7 +1197,6 @@ async function createRunner() {
 }
 
 function syncParams() {
-  mode = Number.parseInt(modelSelect.value, 10);
   viewPlane = Number.parseInt(matrixSelect.value, 10);
   birthMask = parseRuleMask(birthInput.value);
   surviveMask = parseRuleMask(surviveInput.value);
@@ -1320,14 +1223,41 @@ function selectedPlane() {
   return viewPlane < 4 ? viewPlane : -1;
 }
 
-function seedRuleState() {
-  generation = 0;
-  syncParams();
-  if (runner) {
-    runner.upload(makeInitialState());
+async function seedRuleState(autoplay = false) {
+  if (!runner) return;
+  const id = ++requestId;
+  const selected = Number(modelSelect.value);
+  ready = false;
+  pointerDown = false;
+  canvas.hidden = true;
+  statusLine.textContent = "Loading " + MODEL_NAMES[selected] + "…";
+  try {
+    const response = await fetch("./states/" + stateFiles[selected] + ".bin");
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = new Uint8Array(await response.arrayBuffer());
+    if (id !== requestId) return;
+    if (data.length !== TEXTURE_BYTES) throw new Error("Invalid matrix size");
+    runner.upload(data);
+    mode = selected;
+    matrixSelect.value = String(VIEW_RULE_OUTPUT);
+    if (mode === 0 && autoplay) {
+      surviveInput.value = "2,3";
+      birthInput.value = "3";
+    }
+    generation = 0;
+    syncParams();
+    canvas.hidden = false;
     renderCurrent();
+    updateGeneration();
+    legendController.renderIfOpen();
+    ready = true;
+    setRunning(autoplay || running);
+  } catch (error) {
+    if (id !== requestId) return;
+    setRunning(false);
+    statusLine.textContent = "Could not load " + MODEL_NAMES[selected] +
+      ". Click Reset model to retry. " + error.message;
   }
-  updateGeneration();
 }
 
 function renderCurrent() {
@@ -1342,7 +1272,7 @@ function updateGeneration() {
 
 function applyMatrixEdit(editMode, x = 0, y = 0, value = 1) {
   const plane = selectedPlane();
-  if (!runner || plane < 0) {
+  if (!ready || plane < 0) {
     return;
   }
   editSeed = (editSeed + 1) >>> 0;
@@ -1358,10 +1288,12 @@ function canvasPoint(event) {
 }
 
 function animationLoop(now) {
-  if (runner && running) {
-    const steps = Number.parseInt(stepsPerFrame.value, 10);
-    runner.frame(steps);
-    generation += steps;
+  if (ready && running && now >= nextStep) {
+    // Show at most one generation per repaint. Never replay missed time in a burst.
+    const interval = 1000 / rates[Number(speed.value)];
+    nextStep = now - nextStep >= interval ? now + interval : nextStep + interval;
+    runner.frame(1);
+    generation++;
     updateGeneration();
   }
   frameCount++;
@@ -1392,11 +1324,8 @@ function base64ToUint8(value) {
 }
 
 async function saveMachineState() {
-  if (!runner) {
-    return;
-  }
+  if (!ready) return;
   syncParams();
-  const state = await runner.download();
   const payload = {
     format: FORMAT_VERSION,
     grid: GRID,
@@ -1404,7 +1333,7 @@ async function saveMachineState() {
     mode,
     modelName: MODEL_NAMES[mode],
     viewPlane,
-    stepsPerFrame: Number.parseInt(stepsPerFrame.value, 10),
+    generationsPerSecond: rates[Number(speed.value)],
     brushRadius: Number.parseInt(brushRadius.value, 10),
     rules: {
       survive: surviveInput.value,
@@ -1412,7 +1341,7 @@ async function saveMachineState() {
       surviveMask,
       birthMask
     },
-    matrices: uint8ToBase64(state)
+    matrices: uint8ToBase64(await runner.download())
   };
   const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -1430,7 +1359,9 @@ async function loadMachineState(file) {
   if (!runner) {
     return;
   }
+  const previousRequest = requestId;
   const text = await file.text();
+  if (previousRequest !== requestId) return;
   const payload = JSON.parse(text);
   if (payload.format !== FORMAT_VERSION || payload.grid !== GRID || typeof payload.matrices !== "string") {
     throw new Error("Unsupported machine state file.");
@@ -1439,13 +1370,19 @@ async function loadMachineState(file) {
   if (data.length !== TEXTURE_BYTES) {
     throw new Error("Machine state matrix data has an unexpected size.");
   }
-  modelSelect.value = String(payload.mode ?? 0);
+  if (!Number.isInteger(payload.mode) || !stateFiles[payload.mode]) {
+    throw new Error("Unknown model.");
+  }
+  ++requestId;
+  mode = payload.mode;
+  modelSelect.value = String(mode);
   matrixSelect.value = String(payload.viewPlane ?? VIEW_RULE_OUTPUT);
   surviveInput.value = payload.rules?.survive ?? "2,3";
   birthInput.value = payload.rules?.birth ?? "3";
-  stepsPerFrame.value = String(payload.stepsPerFrame ?? stepsPerFrame.value);
+  const rateIndex = rates.indexOf(payload.generationsPerSecond);
+  if (rateIndex !== -1) speed.value = String(rateIndex);
   brushRadius.value = String(payload.brushRadius ?? brushRadius.value);
-  stepsLabel.textContent = stepsPerFrame.value;
+  updateSpeed();
   brushLabel.textContent = brushRadius.value;
   generation = payload.generation ?? 0;
   syncParams();
@@ -1453,22 +1390,20 @@ async function loadMachineState(file) {
   renderCurrent();
   legendController.renderIfOpen();
   updateGeneration();
+  ready = true;
+  canvas.hidden = false;
   statusLine.textContent = "Machine state loaded.";
 }
 
-modelSelect.addEventListener("change", () => {
-  syncParams();
-  legendController.renderIfOpen();
-  renderCurrent();
-});
+modelSelect.addEventListener("change", () => seedRuleState(true));
 
 matrixSelect.addEventListener("change", () => {
+  if (!ready) return;
   syncParams();
   renderCurrent();
 });
 
-
-seedRule.addEventListener("click", seedRuleState);
+seedRule.addEventListener("click", () => seedRuleState());
 
 clearMatrix.addEventListener("click", () => {
   applyMatrixEdit(1);
@@ -1501,23 +1436,19 @@ loadStateInput.addEventListener("change", () => {
 });
 
 toggleRun.addEventListener("click", () => {
-  running = !running;
-  toggleRun.textContent = running ? "Pause" : "Run";
+  if (ready) setRunning(!running);
 });
 
 stepOnce.addEventListener("click", () => {
-  if (!runner) {
-    return;
-  }
+  if (!ready) return;
+  setRunning(false);
   syncParams();
   runner.frame(1);
   generation++;
   updateGeneration();
 });
 
-stepsPerFrame.addEventListener("input", () => {
-  stepsLabel.textContent = stepsPerFrame.value;
-});
+speed.addEventListener("input", updateSpeed);
 
 brushRadius.addEventListener("input", () => {
   brushLabel.textContent = brushRadius.value;
@@ -1566,8 +1497,8 @@ createRunner()
   .then((createdRunner) => {
     runner = createdRunner;
     backendLabel.textContent = createdRunner.label;
-    syncParams();
-    seedRuleState();
+    updateSpeed();
+    seedRuleState(true);
     requestAnimationFrame(animationLoop);
   })
   .catch((error) => {

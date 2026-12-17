@@ -33,6 +33,12 @@
         <option value="7">GM Gas</option>
       </select>
 
+      <div class="playback">
+        <label class="label-row" for="speed">Generations per second <output id="speedLabel" for="speed">2</output></label>
+        <input id="speed" type="range" min="0" max="10" step="1" value="3">
+        <div class="label-row"><span>0.25 · Slow</span><span>Fast · 30</span></div>
+      </div>
+
       <label class="field-label" for="matrixSelect">Display / edit matrix</label>
       <select id="matrixSelect">
         <option value="4">CA rule output</option>
@@ -48,7 +54,7 @@
       </div>
 
       <div class="button-row">
-        <button id="seedRule" type="button">Seed Rule</button>
+        <button id="seedRule" type="button" title="Restore all four matrices to generation zero">Reset model</button>
         <button id="clearMatrix" type="button">Clear Matrix</button>
       </div>
 
@@ -56,9 +62,6 @@
         <button id="randomMatrix" type="button">Random Matrix</button>
         <button id="saveState" type="button">Save State</button>
       </div>
-
-      <label class="field-label" for="stepsPerFrame">GPU steps per frame <span id="stepsLabel">12</span></label>
-      <input id="stepsPerFrame" type="range" min="1" max="80" value="12">
 
       <label class="field-label" for="brushRadius">Brush radius <span id="brushLabel">7</span></label>
       <input id="brushRadius" type="range" min="1" max="40" value="7">

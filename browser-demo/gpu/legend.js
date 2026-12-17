@@ -1,5 +1,7 @@
 "use strict";
 
+;
+
 (function initLegendModule(root) {
 const MODEL_LEGENDS = [
   {
@@ -224,19 +226,19 @@ const MODEL_LEGENDS = [
     model: [
       "GM Gas migrates the original GM_GAS mode from the desktop project. The localized source description describes it as a dense gas model with collisions of colored particles, useful for studying diffusion and the establishment of thermal equilibrium.",
       "This is a lattice-gas cellular automaton: particles live on a discrete grid, move through local phase-dependent neighborhoods, and are blocked or reflected by walls and collision configurations. It is not a continuum fluid solver; its value is that macroscopic mixing emerges from local Boolean movement and collision rules.",
-      "The browser seed places denser particles on the left side of the field and a small wall chamber near the right side. Matrix 1 supplies randomized collision/scattering choices, Matrix 2 carries the four-phase lattice orientation, and Matrix 3 carries the wall geometry."
+      "At generation zero, the left strip is dense (64% particle probability) and the rest is sparse (18%). A red U-shaped wall opens upward. Watch green particles exchange positions or pause and use Step to follow a single update."
     ],
     rule: [
       "Each cell reads Matrix 2 as a four-state quadrant phase: 0, 1, 2, or 3. The phase selects a rotated triplet of incoming neighbor samples: clockwise, counterclockwise, and opposite.",
-      "For phase 0 the rule samples clockwise from south, counterclockwise from east, and opposite from southeast. Phase 1 uses east, north, northeast. Phase 2 uses west, south, southwest. Phase 3 uses north, west, northwest.",
+      "Read the three neighbors in clockwise, counterclockwise, opposite order. Phase 0 reads E, S, SE. Phase 1 reads S, W, SW. Phase 2 reads N, E, NE. Phase 3 reads W, N, NW. The top row is north and the edges wrap.",
       "The wall test is true if the current wall cell, the clockwise wall, the counterclockwise wall, or the opposite wall is set in Matrix 3. The collision test is true when center.Matrix0 equals opposite.Matrix0, clockwise.Matrix0 equals counterclockwise.Matrix0, and the center differs from the clockwise value.",
       "Matrix 1 evolves by next.Matrix1 = (opposite.Matrix1 AND counterclockwise.Matrix1) XOR clockwise.Matrix1 XOR center.Matrix1. Matrix 2 evolves by next.Matrix2 = 3 - currentPhase, rotating the lattice orientation.",
       "If the wall test or collision test is true, Matrix 0 keeps the center particle value. Otherwise the rule chooses either the counterclockwise or clockwise incoming particle: if center.Matrix1 XOR clockwise.Matrix1 XOR counterclockwise.Matrix1 XOR opposite.Matrix1 is zero, choose counterclockwise; otherwise choose clockwise."
     ],
     matrices: [
       ["Matrix 0", "Particle/material occupancy. This is the main modeled output shown in CA rule output."],
-      ["Matrix 1", "Collision and scattering selector bits. Randomizing this plane changes how particles choose clockwise versus counterclockwise paths."],
-      ["Matrix 2", "Four-state quadrant phase encoded as 0, 1/3, 2/3, and 1. Seed Rule initializes it as the original quad lattice pattern; the rule flips it with 3 - phase every step."],
+      ["Matrix 1", "A fixed pattern of scattering bits controls clockwise and counterclockwise movement. Random Matrix changes the pattern. Reset model restores it."],
+      ["Matrix 2", "Every 2×2 block starts with phases 0, 1 across the top and 2, 3 below. Each step replaces phase p with 3 − p, shifting the block boundaries. Reset model restores this pattern."],
       ["Matrix 3", "Wall and obstacle plane. Particles are blocked when the current local collision neighborhood touches this plane."]
     ],
     applications: [
