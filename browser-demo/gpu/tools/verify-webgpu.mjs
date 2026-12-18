@@ -8,7 +8,7 @@ import { create, globals } from "webgpu";
 // SHA-256 of 100 concatenated lowercase frame digests. See RULES.md for Dendrit.cs.
 const cases = [
   [7, "gm-gas", "dcddf9a69c98d18dfa183c39bc16ecd7ebe6658a8da46da646c052f1f94df21e"],
-  [8, "dendrites", "eca342c40273913eb13fc1a375ab31d7fca625458b06a181be34ff9c9fe6e60d"],
+  [8, "dendrites", "ab551fa03149a65b425ccd050f412166e81edc1e8a213ecc7dc8433166dba274"],
   [1, "primitive-diffusion", "c351ff1babd76078db93e229d24058eac49f215ab38601900c8fa9c6d1c44210"],
   [3, "waves", "9b567e0f8e8bf0170575ede9e736b31e375cf5a4d11c72cc860830704d791303"]
 ];

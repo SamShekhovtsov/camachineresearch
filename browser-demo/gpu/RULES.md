@@ -43,7 +43,7 @@ an unimplemented `Show` method. The port follows that loop and uses the same
 quadrant initialization as `CellFieldUI.KvadroReshotka`. No C++ source was
 present in the available Git history.
 
-Matrix 0 holds free particles and Matrix 3 holds the seed and captured material.
+Matrix 0 holds free particles and Matrix 3 holds five scattered seeds and captured material.
 The four-cell neighborhood, scattering and phase updates match GM Gas. Without
 solid material, particles rotate according to scattering parity, even on a
 diagonal collision. With any solid in the block, each cell stores the maximum

@@ -34,7 +34,7 @@ The app uses WebGPU when available and falls back to WebGL2.
 | Banks Computer | 4 | Compare the two shapes as their corners recede. |
 | Heat Diffusion | 12 | The cool gaps between rings brighten. |
 | GM Gas | 100 | A small green cloud expands near the bottom of the cup and gradually escapes. |
-| Dendrite Growth | 100 | A gold crystal captures blue particles and grows branching tips. |
+| Dendrite Growth | 100 | Five scattered seeds grow branches and compete for blue particles. |
 
 ## Starting states
 

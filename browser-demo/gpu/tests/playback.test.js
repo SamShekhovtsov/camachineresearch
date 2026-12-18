@@ -183,6 +183,18 @@ test("dendrite growth starts with separate mobile and solid cells on a regular l
     mobile += data[i] / 255;
     solid += data[i + 3] / 255;
   }
-  assert.equal(mobile, 17364);
-  assert.equal(solid, 173);
+  assert.equal(mobile, 22295);
+  assert.equal(solid, 145);
+  // Each solid disk has one topmost cell with no neighbor above or beside it.
+  const occupied = (x, y) => data[4 * (512 * y + x) + 3] === 255;
+  const tips = [];
+  for (let y = 1; y < 511; y++) {
+    for (let x = 1; x < 511; x++) {
+      if (occupied(x, y) && !occupied(x, y - 1) && !occupied(x - 1, y) && !occupied(x + 1, y)) {
+        for (const [a, b] of tips) assert.ok(Math.hypot(x - a, y - b) >= 127);
+        tips.push([x, y]);
+      }
+    }
+  }
+  assert.equal(tips.length, 5);
 });

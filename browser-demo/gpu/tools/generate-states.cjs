@@ -73,10 +73,12 @@ write("gm-gas", (x, y, r) => {
   return [bit(particle), bit(r() < 0.5), quadrant(x, y), bit(wall)];
 });
 
+// Randomly sampled offsets, spaced at least 127 cells apart so the branches
+// develop separately before competing. Keep them fixed for repeatable resets.
+const nuclei = [[96, -86], [-88, 68], [41, 34], [-118, -91], [16, 159]];
 write("dendrites", (x, y, r) => {
   const dx = x - 256, dy = y - 256;
-  // Three intersecting diameters give six exposed tips a head start.
-  const seed = disk(dx, dy, 32) && (dy === 0 || Math.abs(Math.abs(dx) - Math.abs(dy) / Math.sqrt(3)) < 0.5);
-  const mobile = !seed && disk(dx, dy, 175) && r() < 0.18;
+  const seed = nuclei.some(([x0, y0]) => disk(dx - x0, dy - y0, 3));
+  const mobile = !seed && disk(dx, dy, 218) && r() < 0.15;
   return [bit(mobile), bit(r() < 0.5), quadrant(x, y), bit(seed)];
 });

@@ -284,15 +284,15 @@ const MODEL_LEGENDS = [
     ]
   },
   {
-    subtitle: "Diffusion-limited aggregation around a six-armed seed.",
+    subtitle: "Diffusion-limited aggregation around five scattered seeds.",
     experiment: [
-      "Watch the gold crystal branch as blue particles drift into it and stick.",
-      "The six thin spokes at the center are the starting seed. Blue specks are free to move. When one attaches to the gold structure it stays there and becomes a new place for other particles to attach.",
-      "At 100 generations per second, compare the tips after five seconds and again after thirty. Exposed tips reach fresh material first. Gaps between branches receive fewer particles and often stay open. Switch to Matrix 3 to see just the crystal."
+      "Watch five gold crystals compete for blue particles as their branches grow toward one another.",
+      "Each gold dot is a seed. Blue particles drift until they stick to a seed or branch. Every new attachment gives other particles another place to stick.",
+      "At 100 generations per second, compare the five clusters after five seconds and again after thirty. Look for gaps where neighboring branches have used up the particles between them. Select Matrix 3 to see only the crystals. Reset model restores the same five starting positions."
     ],
     model: [
       "A dendrite is a branching structure. The cluster grows by capturing nearby particles as they diffuse. Growth slows as the surrounding material runs out.",
-      "Try a second growth center. Pause, select Matrix 3 and paint a small dot away from the center. Return to CA rule output and press Run to see the two clusters compete for particles."
+      "Try adding a sixth seed. Pause, select Matrix 3 and paint a small dot between two clusters. Return to CA rule output and press Run. How much space does the new crystal have to grow?"
     ],
     rule: [
       "Each step partitions the grid into 2×2 blocks. In a block without gold, the four scattering bits choose which way the mobile particles rotate. Even parity takes the counterclockwise neighbor and odd parity takes the clockwise neighbor.",
@@ -303,7 +303,7 @@ const MODEL_LEGENDS = [
       ["Matrix 0", "Mobile particles, drawn in blue. This plane empties as the crystal grows."],
       ["Matrix 1", "Scattering bits control the direction of motion throughout the field."],
       ["Matrix 2", "Four quadrant phases place each cell in its current 2×2 block. Reset model restores the regular lattice."],
-      ["Matrix 3", "The gold seed and all attached particles. Paint here to add growth centers."]
+      ["Matrix 3", "The five gold seeds and all attached particles. Paint here to add growth centers."]
     ],
     applications: [
       "Compare branching from one seed with growth from several competing seeds.",
