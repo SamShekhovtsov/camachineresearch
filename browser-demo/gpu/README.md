@@ -33,13 +33,14 @@ The app uses WebGPU when available and falls back to WebGL2.
 | Surface Tension | 1 | Small holes fill within the first few steps. |
 | Banks Computer | 4 | Compare the two shapes as their corners recede. |
 | Heat Diffusion | 12 | The cool gaps between rings brighten. |
-| GM Gas | 100 | Green particles escape the cup over hundreds of steps. |
+| GM Gas | 100 | A small green cloud expands near the bottom of the cup and gradually escapes. |
+| Dendrite Growth | 100 | A gold crystal captures blue particles and grows branching tips. |
 
 ## Starting states
 
 Each file in `states/` stores one complete 512×512 grid in row-major order from
 the top left. Four bytes per cell encode matrices 0–3 in RGBA order. Binary
-values are 0 or 255. GM Gas phases use 0, 85, 170 and 255. Heat uses scalar bytes.
+values are 0 or 255. GM Gas and Dendrite Growth phases use 0, 85, 170 and 255. Heat uses scalar bytes.
 The files are served alongside the scripts. Run `node tools/generate-states.cjs`
 only to deliberately regenerate the snapshots. See [rule audit](RULES.md).
 

@@ -63,11 +63,20 @@ write("heat", (x, y) => {
   if (radius >= 76 && radius <= 90) return [96];
   return [0];
 });
+const quadrant = (x, y) => ((y & 1) * 2 + (x & 1)) * 85;
+// The visible 42×63 tracer mask in the reference frame, at grid origin (231, 326).
+const cloud = fs.readFileSync(path.join(__dirname, "gm-cloud.txt"), "utf8").trim().split(/\r?\n/);
 write("gm-gas", (x, y, r) => {
-  // Put the tracer just inside the open rim so diffusion is visible immediately.
-  const wall = (y === 412 && x >= 176 && x <= 336) ||
-    ((x === 176 || x === 336) && y >= 212 && y <= 412);
-  const particle = y >= 212 && disk(x-256, y-266, 70);
-  const phase = (y & 1) * 2 + (x & 1);
-  return [bit(particle), bit(r() < 0.5), phase * 85, bit(wall)];
+  const wall = (y === 412 && x >= 206 && x <= 306) ||
+    ((x === 206 || x === 306) && y >= 213 && y <= 412);
+  const particle = cloud[y - 326]?.[x - 231] === "#";
+  return [bit(particle), bit(r() < 0.5), quadrant(x, y), bit(wall)];
+});
+
+write("dendrites", (x, y, r) => {
+  const dx = x - 256, dy = y - 256;
+  // Three intersecting diameters give six exposed tips a head start.
+  const seed = disk(dx, dy, 32) && (dy === 0 || Math.abs(Math.abs(dx) - Math.abs(dy) / Math.sqrt(3)) < 0.5);
+  const mobile = !seed && disk(dx, dy, 175) && r() < 0.18;
+  return [bit(mobile), bit(r() < 0.5), quadrant(x, y), bit(seed)];
 });

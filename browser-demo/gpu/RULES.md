@@ -30,10 +30,33 @@ GPU output textures serve as the desktop's temporary matrices 4–6.
 
 The desktop inserts a chamber on the first call, with walls at columns 300
 and 400 on rows 401–600 and a floor on row 600. The 512-grid preset uses
-a wider cup at columns 176 and 336 on rows 212–412, open at the top.
-The preset places 14,445 marked particles just inside the opening. Unmarked
-sites outside the walls represent the background gas. Scattering and phase
-cover the whole field. The C# rule does not specify initial particle positions.
+the same chamber translated by 94 columns left and 188 rows up. The saved
+starting state uses the 749 marked particles from the supplied generation-118
+image as generation zero. The 42×63 mask in `tools/gm-cloud.txt` starts at
+column 231, row 326. The image exposes only particles and walls. The generator
+uses deterministic scattering and the even-generation phase lattice.
+
+## Dendrite Growth
+
+The desktop `CA.Modes/Dendrit.cs` contains a commented-out update loop and
+an unimplemented `Show` method. The port follows that loop and uses the same
+quadrant initialization as `CellFieldUI.KvadroReshotka`. No C++ source was
+present in the available Git history.
+
+Matrix 0 holds free particles and Matrix 3 holds the seed and captured material.
+The four-cell neighborhood, scattering and phase updates match GM Gas. Without
+solid material, particles rotate according to scattering parity, even on a
+diagonal collision. With any solid in the block, each cell stores the maximum
+of its own free and solid values as its new solid value and clears its free
+value. The preset starts with disjoint planes, so total material is conserved.
+Painting both planes at one site can merge those two values on the next step.
+
+The seed geometry and colors are browser presentation choices. The desktop
+chart counters are outside this port. To obtain the reference digest, the
+original commented loop was compiled separately with eight short matrices,
+omitting bitmap drawing and chart recording. The runner loaded the four
+preset planes, advanced once per call and hashed the same RGBA layout as
+`DesktopReference.cs`. The original desktop source remains unchanged.
 
 ## Other models
 
@@ -52,7 +75,7 @@ out. Their comparisons are against the formulas in those comments.
 
 ## Verification
 
-All eight snapshots were run through the compiled WGSL and GLSL ES compute
+All nine snapshots were run through the compiled WGSL and GLSL ES compute
 rules using Dawn and desktop OpenGL with GLSL ES support. All four matrix
 bytes agreed at every cell for generations 1–100. For GM Gas, Primitive
 Diffusion and Waves the same comparisons also matched executed C# output.

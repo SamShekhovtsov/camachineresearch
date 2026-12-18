@@ -6,7 +6,7 @@ const vm = require("node:vm");
 
 const dist = path.join(__dirname, "../dist");
 const names = ["custom-life", "primitive-diffusion", "reversible-parity", "waves",
-  "surface-tension", "banks", "heat", "gm-gas"];
+  "surface-tension", "banks", "heat", "gm-gas", "dendrites"];
 const read = name => fs.readFileSync(path.join(dist, "states", name + ".bin"));
 
 // Exercise the shipped controls with a deterministic clock and a recording GPU.
@@ -47,7 +47,7 @@ async function demo() {
 test("each model replaces every matrix, resets the view, and starts from its own file", async () => {
   const {elements: ui, renderer, frame} = await demo();
   assert.deepEqual(renderer.data, read(names[0]));
-  const defaults = [2, 50, 8, 5, 1, 4, 12, 100];
+  const defaults = [2, 50, 8, 5, 1, 4, 12, 100, 100];
   let now = 0;
   for (const [index, name] of names.entries()) {
     ui.speed.value = "0";
@@ -76,7 +76,7 @@ test("each model replaces every matrix, resets the view, and starts from its own
   renderer.data.fill(0);
   await ui.seedRule.click();
   assert.equal(ui.speedLabel.textContent, "0.5");
-  assert.deepEqual(renderer.data, read("gm-gas"));
+  assert.deepEqual(renderer.data, read("dendrites"));
   assert.equal(ui.toggleRun.textContent, "Run");
 });
 
@@ -140,6 +140,7 @@ test("late and malformed responses cannot overwrite the selected model", async (
 
 test("initial experimental data covers 5–25% of Matrix 0 independently of supporting planes", () => {
   for (const name of names) {
+    if (name === "gm-gas") continue; // The reference cloud has its own exact mask below.
     const data = read(name);
     let active = 0;
     for (let i = 0; i < data.length; i += 4) if (data[i]) active++;
@@ -150,23 +151,38 @@ test("initial experimental data covers 5–25% of Matrix 0 independently of supp
 
 test("GM Gas starts inside the cup with the desktop quadrant lattice and full-field scattering", () => {
   const data = read("gm-gas");
+  const mask = fs.readFileSync(path.join(__dirname, "../tools/gm-cloud.txt"), "utf8").trim().split(/\r?\n/);
   let walls = 0, tracer = 0, scattering = 0;
   for (let i = 0; i < data.length; i += 4) {
     const x = i / 4 % 512, y = Math.floor(i / 2048);
     assert.equal(data[i + 2], 85 * (2 * (y % 2) + x % 2));
-    const wall = (y === 412 && x >= 176 && x <= 336) ||
-      ((x === 176 || x === 336) && y >= 212 && y <= 412);
+    const wall = (y === 412 && x >= 206 && x <= 306) ||
+      ((x === 206 || x === 306) && y >= 213 && y <= 412);
     assert.equal(data[i + 3], wall ? 255 : 0);
     if (wall) { walls++; assert.equal(data[i], 0); }
-    assert.ok(data[i] === 0 || data[i] === 255);
+    assert.equal(data[i], mask[y - 326]?.[x - 231] === "#" ? 255 : 0);
     assert.ok(data[i + 1] === 0 || data[i + 1] === 255);
     scattering += data[i + 1] / 255;
     if (data[i]) {
-      assert.ok(x > 176 && x < 336 && y >= 212 && y < 412);
+      assert.ok(x > 206 && x < 306 && y >= 213 && y < 412);
       tracer++;
     }
   }
-  assert.equal(walls, 561);
-  assert.equal(tracer, 14445);
+  assert.equal(walls, 499);
+  assert.equal(tracer, 749);
   assert.ok(Math.abs(scattering - 131072) < 2000);
+});
+
+test("dendrite growth starts with separate mobile and solid cells on a regular lattice", () => {
+  const data = read("dendrites");
+  let mobile = 0, solid = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const x = i / 4 % 512, y = Math.floor(i / 2048);
+    assert.equal(data[i + 2], 85 * (2 * (y % 2) + x % 2));
+    assert.equal(data[i] & data[i + 3], 0);
+    mobile += data[i] / 255;
+    solid += data[i + 3] / 255;
+  }
+  assert.equal(mobile, 17364);
+  assert.equal(solid, 173);
 });

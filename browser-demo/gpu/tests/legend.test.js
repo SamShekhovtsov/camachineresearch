@@ -13,7 +13,8 @@ const MODEL_NAMES = [
   "Surface Tension",
   "Banks Computer",
   "Heat Diffusion",
-  "GM Gas"
+  "GM Gas",
+  "Dendrite Growth"
 ];
 
 class FakeClassList {
@@ -180,6 +181,11 @@ test("legend controller opens, rerenders, closes, and unregisters handlers", () 
   mode = 7;
   controller.renderIfOpen();
   assert.match(collectText(elements.body), /green gas.*red cup.*invisible gas/);
+
+  mode = 8;
+  controller.renderIfOpen();
+  assert.equal(elements.title.textContent, "Dendrite Growth");
+  assert.match(collectText(elements.body), /gold crystal.*blue particles.*Matrix 3/);
 
   documentRef.dispatchEvent({ type: "keydown", key: "Escape" });
   assert.equal(elements.modal.hidden, true);

@@ -250,9 +250,9 @@ const MODEL_LEGENDS = [
   {
     subtitle: "A dense lattice-gas model with colored-particle collisions, scattering bits, phase rotation, and walls.",
     experiment: [
-      "Watch green gas escape through the open top of the red cup and mix into the dark background.",
+      "Watch the small cloud of green gas spread inside the red cup and gradually escape through the open top.",
       "Imagine two gases. The green cells mark the gas we are tracking. Dark space represents the surrounding, invisible gas. The model tracks one color per site, so the background needs no separate particle layer. The red lines are solid walls.",
-      "At the start all green gas is inside the cup, close to the rim. At the starting speed of 100 generations per second, look just above the opening. Green specks appear there first, then spread outward. The cloud becomes less concentrated as it mixes. The total number of green cells stays the same. Pause and reset to compare with the original cloud."
+      "The 749 marked particles start together near the bottom of the cup. First the cloud widens until it reaches the side walls. Give it a few thousand generations to reach the opening. The green specks become more widely spaced, but their total number stays the same. Reset model brings them back together."
     ],
     model: [
       "GM Gas represents a dense gas with two colors. Each site outside the walls holds either a marked or an unmarked particle. The colors let you follow mixing even when the total density stays constant.",
@@ -281,6 +281,36 @@ const MODEL_LEGENDS = [
       ["Lattice gas automaton", "https://en.wikipedia.org/wiki/Lattice_gas_automaton"],
       ["Toffoli and Margolus: Cellular Automata Machines context", "https://cell-auto.com/bbm/2d/index.html"],
       ["Britannica: Diffusion", "https://www.britannica.com/science/diffusion"]
+    ]
+  },
+  {
+    subtitle: "Diffusion-limited aggregation around a six-armed seed.",
+    experiment: [
+      "Watch the gold crystal branch as blue particles drift into it and stick.",
+      "The six thin spokes at the center are the starting seed. Blue specks are free to move. When one attaches to the gold structure it stays there and becomes a new place for other particles to attach.",
+      "At 100 generations per second, compare the tips after five seconds and again after thirty. Exposed tips reach fresh material first. Gaps between branches receive fewer particles and often stay open. Switch to Matrix 3 to see just the crystal."
+    ],
+    model: [
+      "A dendrite is a branching structure. The cluster grows by capturing nearby particles as they diffuse. Growth slows as the surrounding material runs out.",
+      "Try a second growth center. Pause, select Matrix 3 and paint a small dot away from the center. Return to CA rule output and press Run to see the two clusters compete for particles."
+    ],
+    rule: [
+      "Each step partitions the grid into 2×2 blocks. In a block without gold, the four scattering bits choose which way the mobile particles rotate. Even parity takes the counterclockwise neighbor and odd parity takes the clockwise neighbor.",
+      "If any site in the block is solid, every mobile particle in that block sticks at its current position. The existing solid remains in place. This includes diagonal contact.",
+      "The scattering bits evolve in both cases. Each new bit is the opposite bit AND the counterclockwise bit, then XOR with the clockwise and center bits. The phase changes from p to 3 − p so the next step groups different neighbors. Edges wrap."
+    ],
+    matrices: [
+      ["Matrix 0", "Mobile particles, drawn in blue. This plane empties as the crystal grows."],
+      ["Matrix 1", "Scattering bits control the direction of motion throughout the field."],
+      ["Matrix 2", "Four quadrant phases place each cell in its current 2×2 block. Reset model restores the regular lattice."],
+      ["Matrix 3", "The gold seed and all attached particles. Paint here to add growth centers."]
+    ],
+    applications: [
+      "Compare branching from one seed with growth from several competing seeds.",
+      "Explore how the supply of mobile particles affects the space between branches."
+    ],
+    references: [
+      ["CA Machines desktop rule · Dendrit.cs", "https://github.com/SamShekhovtsov/camachineresearch/blob/browserPerformance/CA.Modes/Dendrit.cs"]
     ]
   }
 ];

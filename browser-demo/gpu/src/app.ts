@@ -39,7 +39,8 @@ const models = [
   { name: "Surface Tension", file: "surface-tension", rate: 1 },
   { name: "Banks Computer", file: "banks", rate: 4 },
   { name: "Heat Diffusion", file: "heat", rate: 12 },
-  { name: "GM Gas", file: "gm-gas", rate: 100 }
+  { name: "GM Gas", file: "gm-gas", rate: 100 },
+  { name: "Dendrite Growth", file: "dendrites", rate: 100 }
 ];
 const MODEL_NAMES = models.map(model => model.name);
 
@@ -204,7 +205,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
     return;
   }
 
-  if (params.mode == 7u) {
+  if (params.mode == 7u || params.mode == 8u) {
     let phase = quadPhase(center.b);
     // GM_GAS.Test uses j = row (y), k = column (x). Each block rotates as a unit.
     var cw = east;
@@ -223,17 +224,24 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
       ccw = north;
       opp = nw;
     }
-    let wall = (alive(center.a) | alive(cw.a) | alive(ccw.a) | alive(opp.a)) != 0u;
+    let touchesSolid = (alive(center.a) | alive(cw.a) | alive(ccw.a) | alive(opp.a)) != 0u;
     let collision = (alive(center.r) == alive(opp.r)) &&
       (alive(cw.r) == alive(ccw.r)) && (alive(center.r) != alive(cw.r));
     let nextScatter = (alive(opp.g) & alive(ccw.g)) ^ alive(cw.g) ^ alive(center.g);
     let selector = alive(center.g) ^ alive(cw.g) ^ alive(ccw.g) ^ alive(opp.g);
-    var nextA = center.r;
-    if (!wall && !collision) {
-      nextA = select(cw.r, ccw.r, selector == 0u);
+    var nextA = select(cw.r, ccw.r, selector == 0u);
+    var solid = center.a;
+    if (params.mode == 8u) {
+      // Dendrit.Test transfers mobile material to the solid at its current site.
+      if (touchesSolid) {
+        solid = max(center.r, center.a);
+        nextA = 0.0;
+      }
+    } else if (touchesSolid || collision) {
+      nextA = center.r;
     }
 
-    textureStore(stateOut, vec2i(x, y), vec4f(nextA, bitToFloat(nextScatter), quadPhaseToFloat(3u - phase), center.a));
+    textureStore(stateOut, vec2i(x, y), vec4f(nextA, bitToFloat(nextScatter), quadPhaseToFloat(3u - phase), solid));
     return;
   }
 
@@ -435,6 +443,13 @@ fn fs(@builtin(position) pos: vec4f) -> @location(0) vec4f {
     return vec4f(mix(low, high, s.r), 1.0);
   }
 
+  if (params.mode == 8u) {
+    if (s.a > 0.5) {
+      return vec4f(1.0, 0.79, 0.32, 1.0);
+    }
+    return vec4f(mix(vec3f(0.015, 0.025, 0.04), vec3f(0.13, 0.30, 0.42), s.r), 1.0);
+  }
+
   if (params.mode == 7u) {
     if (s.r > 0.5) {
       return vec4f(0.36, 0.84, 0.56, 1.0);
@@ -563,7 +578,7 @@ void main() {
     return;
   }
 
-  if (uMode == 7) {
+  if (uMode == 7 || uMode == 8) {
     int phase = quadPhase(center.b);
     // GM_GAS.Test uses j = row (y), k = column (x). Each block rotates as a unit.
     vec4 cw = east;
@@ -582,17 +597,23 @@ void main() {
       ccw = north;
       opp = nw;
     }
-    bool wall = (alive(center.a) | alive(cw.a) | alive(ccw.a) | alive(opp.a)) != 0;
+    bool touchesSolid = (alive(center.a) | alive(cw.a) | alive(ccw.a) | alive(opp.a)) != 0;
     bool collision = (alive(center.r) == alive(opp.r)) &&
       (alive(cw.r) == alive(ccw.r)) && (alive(center.r) != alive(cw.r));
     int nextScatter = (alive(opp.g) & alive(ccw.g)) ^ alive(cw.g) ^ alive(center.g);
     int selector = alive(center.g) ^ alive(cw.g) ^ alive(ccw.g) ^ alive(opp.g);
-    float nextA = center.r;
-    if (!wall && !collision) {
-      nextA = selector == 0 ? ccw.r : cw.r;
+    float nextA = selector == 0 ? ccw.r : cw.r;
+    float solid = center.a;
+    if (uMode == 8) {
+      if (touchesSolid) {
+        solid = max(center.r, center.a);
+        nextA = 0.0;
+      }
+    } else if (touchesSolid || collision) {
+      nextA = center.r;
     }
 
-    outState = vec4(nextA, bitToFloat(nextScatter), quadPhaseToFloat(3 - phase), center.a);
+    outState = vec4(nextA, bitToFloat(nextScatter), quadPhaseToFloat(3 - phase), solid);
     return;
   }
 
@@ -740,6 +761,12 @@ void main() {
     vec3 low = vec3(0.06, 0.16, 0.22);
     vec3 high = vec3(0.98, 0.76, 0.28);
     outColor = vec4(mix(low, high, s.r), 1.0);
+    return;
+  }
+
+  if (uMode == 8) {
+    outColor = s.a > 0.5 ? vec4(1.0, 0.79, 0.32, 1.0)
+      : vec4(mix(vec3(0.015, 0.025, 0.04), vec3(0.13, 0.30, 0.42), s.r), 1.0);
     return;
   }
 
